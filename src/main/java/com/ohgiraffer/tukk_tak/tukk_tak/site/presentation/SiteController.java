@@ -26,7 +26,7 @@ public class SiteController {
     private final SiteCommandUsecase siteCommandUsecase;
     private final SiteQueryUsecase siteQueryUsecase;
 
-    @PutMapping("/save")
+    @PutMapping("/save") // 저장/수정
     public ResponseEntity<ApiResponse<SaveSiteResponse>> saveSite(
             @AuthenticationPrincipal CustomUserPrincipal customUserPrincipal,
             @RequestBody @Valid SaveSiteRequest request
@@ -45,7 +45,7 @@ public class SiteController {
                 ));
     }
 
-    @DeleteMapping("/{siteId}")
+    @DeleteMapping("/{siteId}") // 삭제
     public ResponseEntity<ApiResponse<Void>> deleteSite(
             @AuthenticationPrincipal CustomUserPrincipal customUserPrincipal,
             @PathVariable Long siteId
@@ -59,7 +59,7 @@ public class SiteController {
                 ));
     }
 
-    @GetMapping("/list")
+    @GetMapping("/list") // 사이트 목록
     public ResponseEntity<ApiResponse<GetSiteList>> getSites(
             @AuthenticationPrincipal CustomUserPrincipal customUserPrincipal
     ) {
@@ -74,11 +74,12 @@ public class SiteController {
                 ));
     }
 
+    // 이미지 업로드
     @PostMapping(value = "/image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ApiResponse<UploadSiteImage>> uploadImage(
             @AuthenticationPrincipal CustomUserPrincipal customUserPrincipal,
             @RequestPart("image") MultipartFile image
-    ){
+    ) {
         UploadSiteImage result = UploadSiteImage.from(
                 siteCommandUsecase.uploadImage(customUserPrincipal.getId(), image));
 
@@ -90,7 +91,7 @@ public class SiteController {
                 ));
     }
 
-    @GetMapping("/{siteId}")
+    @GetMapping("/{siteId}") // 사이트 상세 조회
     public ResponseEntity<ApiResponse<GetSiteDetail>> getSite(
             @AuthenticationPrincipal CustomUserPrincipal customUserPrincipal,
             @PathVariable Long siteId
