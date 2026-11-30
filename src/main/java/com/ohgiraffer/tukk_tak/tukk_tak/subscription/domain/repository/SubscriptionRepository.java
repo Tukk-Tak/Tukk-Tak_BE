@@ -39,4 +39,10 @@ public interface SubscriptionRepository {
     // 이용 중(ACTIVE)인 구독을 취소 상태로 바꾼다. 이미 취소됐거나 만료됐으면 false (결제 취소 웹훅 반영용)
     boolean cancel(Long subscriptionId, LocalDateTime canceledAt);
 
+    // 만료일이 지났는데 아직 ACTIVE인 구독이 있는 회원들 (FREE는 만료일이 9999-12-31이라 걸리지 않는다)
+    List<Long> findMemberIdsWithExpired(LocalDate today);
+
+    // 만료일이 지난 ACTIVE 구독을 EXPIRED로 바꾼다 (몇 번 실행해도 결과가 같다)
+    int markExpired(LocalDate today);
+
 }
