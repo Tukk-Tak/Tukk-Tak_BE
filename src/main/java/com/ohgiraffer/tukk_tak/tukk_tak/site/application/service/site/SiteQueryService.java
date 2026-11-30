@@ -12,7 +12,7 @@ import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.repository.AiDraftRepository
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.repository.SiteContentRepository;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.repository.SiteContentRepository.SiteContent;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.repository.SiteRepository;
-import com.ohgiraffer.tukk_tak.tukk_tak.subscription.domain.model.PlanLimit;
+import com.ohgiraffer.tukk_tak.tukk_tak.subscription.application.policy.PlanLimits;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,7 +37,7 @@ public class SiteQueryService implements SiteQueryUsecase {
         // 저장한 사이트의 목록
         List<Site> sites = siteRepository.findAllByMemberId(memberId);
         // 구독 플랜에 따라 저장/배포가능한 사이트 수
-        PlanLimit limit = PlanLimit.of(getMemberPlanPort.getPlan(memberId));
+        PlanLimits limit = PlanLimits.of(getMemberPlanPort.getPlan(memberId));
 
         // 사이트 전체 id 목록
         List<Long> siteIds = sites.stream().map(Site::getId).toList();

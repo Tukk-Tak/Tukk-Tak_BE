@@ -7,7 +7,7 @@ import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.exception.InvalidSiteImageEx
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.exception.InvalidSiteRowsException;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.exception.InvalidSiteThemeException;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.exception.SiteLimitExceededException;
-import com.ohgiraffer.tukk_tak.tukk_tak.subscription.domain.model.PlanLimit;
+import com.ohgiraffer.tukk_tak.tukk_tak.subscription.application.policy.PlanLimits;
 import com.ohgiraffer.tukk_tak.tukk_tak.subscription.domain.model.PlanName;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -24,7 +24,7 @@ public class SaveSitePolicy {
     private final SiteImageUrlValidator siteImageUrlValidator;
 
     public void validateSaveLimit(long currentSavedCount, PlanName plan) {
-        int saveLimit = PlanLimit.of(plan).saveLimit();
+        int saveLimit = PlanLimits.of(plan).saveLimit();
         if (currentSavedCount >= saveLimit) {
             throw new SiteLimitExceededException("저장할 수 있는 사이트는 최대 " + saveLimit + "개예요.");
         }

@@ -8,7 +8,7 @@ import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.exception.AiDraftGenerationE
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.exception.AiDraftLimitExceededException;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.exception.InvalidAiDraftInputException;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.model.Industry;
-import com.ohgiraffer.tukk_tak.tukk_tak.subscription.domain.model.PlanLimit;
+import com.ohgiraffer.tukk_tak.tukk_tak.subscription.application.policy.PlanLimits;
 import com.ohgiraffer.tukk_tak.tukk_tak.subscription.domain.model.PlanName;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -38,7 +38,7 @@ public class AiDraftPolicy {
     // 사용 횟수를 올리지 못했으면 한도를 넘은 것
     public void validateUsageIncreased(boolean increased, PlanName plan) {
         if (!increased) {
-            int limit = PlanLimit.of(plan).aiLimit();
+            int limit = PlanLimits.of(plan).aiUsageLimit();
             String message = (plan == PlanName.FREE)
                     ? "무료 플랜은 AI 초안을 " + limit + "회만 만들 수 있어요."
                     : "이번 달 AI 초안은 최대 " + limit + "회까지 만들 수 있어요.";
