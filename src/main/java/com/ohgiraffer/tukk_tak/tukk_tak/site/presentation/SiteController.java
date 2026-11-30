@@ -133,7 +133,7 @@ public class SiteController {
                         request.businessPhone(),
                         request.address(),
                         request.highlights(),
-                        request.customHighlight()
+                        request.customHighlights()
                 ))
         );
 

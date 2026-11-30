@@ -80,7 +80,7 @@ public class AiDraftCommandService implements AiDraftCommandUsecase {
         input.put("businessPhone", footerItems.contains(FooterItem.PHONE) ? command.businessPhone() : null);
         input.put("address", footerItems.contains(FooterItem.ADDRESS) ? command.address() : null);
         input.put("highlights", names(command.highlights()));
-        input.put("customHighlight", command.customHighlight());
+        input.put("customHighlight", command.customHighlights());
         return input;
     }
 

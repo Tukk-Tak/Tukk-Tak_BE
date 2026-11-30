@@ -114,6 +114,8 @@ ai:
   provider: gemini
   api-key: ${AI_API_KEY}
   model: gemini-3.5-flash-lite
+  max-attempts: 2
+  timeout: 2m
 
   # ==== 결제 ====
 payment:

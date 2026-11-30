@@ -17,18 +17,12 @@ import org.springframework.stereotype.Service;
 
 import java.util.Map;
 
-/*
- * comment.
- *  AI 초안 생성 (백그라운드)
- *  AI 호출이 오래 걸려서 @Transactional을 걸지 않는다. (DB 커넥션을 오래 잡지 않으려고)
- *  DB 작업은 AiDraftResultProcessor의 트랜잭션에서 처리
- *  어떤 경우에도 예외를 밖으로 던지지 않는다.
- * */
-
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class AiDraftGenerateService implements AiDraftGenerateUsecase {
+
+    // AI 초안 생성용 서비스
 
     private static final String FAIL_REASON = "AI 초안 생성에 실패했어요.";
 

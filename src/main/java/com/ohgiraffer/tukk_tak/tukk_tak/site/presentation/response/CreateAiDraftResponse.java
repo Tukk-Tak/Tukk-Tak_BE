@@ -4,7 +4,7 @@ import com.ohgiraffer.tukk_tak.tukk_tak.site.application.usecase.draft.AiDraftCo
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.model.AiDraftStatus;
 
 public record CreateAiDraftResponse(
-        String draftId,
+        Long draftId,
         AiDraftStatus status
 ) {
     public static CreateAiDraftResponse from(CreateAiDraftResult result) {

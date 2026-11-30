@@ -20,6 +20,6 @@ public record CreateAiDraftCommand(
         String businessPhone,
         String address,
         List<Highlight> highlights,
-        String customHighlight
+        List<String> customHighlights
 ) {
 }

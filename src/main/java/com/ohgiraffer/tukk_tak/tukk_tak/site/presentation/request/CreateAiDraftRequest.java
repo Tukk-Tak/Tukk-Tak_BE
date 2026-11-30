@@ -14,14 +14,16 @@ import jakarta.validation.constraints.Size;
 import java.util.List;
 
 public record CreateAiDraftRequest(
-        @NotBlank @Size(max = 100)
+        @NotBlank @Size(max = 20)
         String storeName,
 
         @NotNull
         Industry industry,
 
+        @Size(max = 10)
         String industryCustom,
 
+        @Size(max = 20)
         String location,
 
         @NotEmpty @Size(max = 3)
@@ -49,6 +51,7 @@ public record CreateAiDraftRequest(
         @Size(max = 3)
         List<Highlight> highlights,
 
-        String customHighlight
+        @Size(max = 3)
+        List<@NotBlank @Size(max = 12) String> customHighlights
 ) {
 }

@@ -5,7 +5,6 @@ import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.exception.AiDraftAlreadyGene
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.exception.AiDraftGenerationException;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.exception.AiDraftLimitExceededException;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.exception.InvalidAiDraftInputException;
-import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.model.FooterItem;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.model.Industry;
 import com.ohgiraffer.tukk_tak.tukk_tak.subscription.domain.model.PlanLimit;
 import com.ohgiraffer.tukk_tak.tukk_tak.subscription.domain.model.PlanName;
@@ -14,11 +13,13 @@ import org.springframework.stereotype.Component;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 @Component
 public class AiDraftPolicy {
 
     private static final int MAX_HIGHLIGHT_COUNT = 3;
+    private static final Pattern HEX_COLOR = Pattern.compile("^#[0-9A-Fa-f]{6}$");
 
     // 이미 만들고 있는 초안이 있으면 막음
     public void validateNotGenerating(boolean existsPending) {
@@ -44,16 +45,8 @@ public class AiDraftPolicy {
             throw new InvalidAiDraftInputException("업종을 직접 입력해 주세요.");
         }
 
-        if (command.footerItems().contains(FooterItem.HOURS) && isBlank(command.businessHours())) {
-            throw new InvalidAiDraftInputException("영업시간을 입력해 주세요.");
-        }
-
-        if (command.footerItems().contains(FooterItem.PHONE) && isBlank(command.businessPhone())) {
-            throw new InvalidAiDraftInputException("전화번호를 입력해 주세요.");
-        }
-
-        if (command.footerItems().contains(FooterItem.ADDRESS) && isBlank(command.address())) {
-            throw new InvalidAiDraftInputException("주소를 입력해 주세요.");
+        if (command.colors().stream().anyMatch(c -> c == null || !HEX_COLOR.matcher(c).matches())) {
+            throw new InvalidAiDraftInputException("색상 형식이 올바르지 않아요.");
         }
 
         if (countHighlights(command) > MAX_HIGHLIGHT_COUNT) {
@@ -61,7 +54,8 @@ public class AiDraftPolicy {
         }
 
         if (hasDuplicate(command.moodKeywords()) || hasDuplicate(command.colors())
-                || hasDuplicate(command.footerItems()) || hasDuplicate(command.highlights())) {
+                || hasDuplicate(command.footerItems()) || hasDuplicate(command.highlights())
+                || hasDuplicate(command.customHighlights())) {
             throw new InvalidAiDraftInputException("중복된 항목이 있어요.");
         }
     }
@@ -78,7 +72,8 @@ public class AiDraftPolicy {
 
     private int countHighlights(CreateAiDraftCommand command) {
         int selected = command.highlights() == null ? 0 : command.highlights().size();
-        int custom = isBlank(command.customHighlight()) ? 0 : 1;
+        int custom = command.customHighlights() == null ? 0
+                : (int) command.customHighlights().stream().filter(s -> !isBlank(s)).count();
         return selected + custom;
     }
 

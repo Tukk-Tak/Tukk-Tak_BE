@@ -20,7 +20,7 @@ public class AiDraftResultProcessor {
     private final UpdateAiUsagePort updateAiUsagePort;
     private final AiDraftNotificationPublisher aiDraftNotificationPublisher;
 
-/*
+/*  AI 초안 생성 결과에 따른 처리를 하는 클래스
  *  Mongo는 트랜잭션에 묶이지 않아서 저장을 맨 마지막에 두고
  *  Mongo 저장이 실패하면 횟수 되돌리기와 알림도 같이 취소
  * */
