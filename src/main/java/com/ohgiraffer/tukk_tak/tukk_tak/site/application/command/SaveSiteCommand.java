@@ -6,6 +6,7 @@ import java.util.Map;
 public record SaveSiteCommand(
         Long memberId,
         Long siteId,
+        Long aiDraftId,
         String title,
         Map<String, Object> theme,
         List<Map<String, Object>> rows

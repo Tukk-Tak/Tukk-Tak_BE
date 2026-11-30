@@ -75,6 +75,18 @@ public class SiteExceptionHandler {
         return build(HttpStatus.FORBIDDEN, "AI_DRAFT_FORBIDDEN", e.getMessage());
     }
 
+    // 사이트 테마 값이 규칙에 맞지 않는 경우
+    @ExceptionHandler(InvalidSiteThemeException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidSiteTheme(InvalidSiteThemeException e) {
+        return build(HttpStatus.BAD_REQUEST, "INVALID_SITE_THEME", e.getMessage());
+    }
+
+    // 사이트 본문이 규칙에 맞지 않는 경우
+    @ExceptionHandler(InvalidSiteRowsException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidSiteRows(InvalidSiteRowsException e) {
+        return build(HttpStatus.BAD_REQUEST, "INVALID_SITE_ROWS", e.getMessage());
+    }
+
     private ResponseEntity<ApiErrorResponse> build(HttpStatus status, String code, String message) {
         return ResponseEntity.status(status)
                 .body(ApiErrorResponse.of(status.value(), code, message));

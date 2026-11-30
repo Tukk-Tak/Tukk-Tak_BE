@@ -6,6 +6,7 @@ import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.repository.AiDraftRepository
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -34,5 +35,17 @@ public class AiDraftRepositoryAdapter implements AiDraftRepository {
     @Override
     public boolean existsByMemberIdAndStatus(Long memberId, AiDraftStatus status) {
         return springDataAiDraftRepository.existsByMemberIdAndStatus(memberId, status);
+    }
+
+    @Override
+    public List<AiDraft> findByMemberIdAndStatusOrderByIdDesc(Long memberId, AiDraftStatus status) {
+        return springDataAiDraftRepository.findByMemberIdAndStatusOrderByIdDesc(memberId, status).stream()
+                .map(AiDraftDocument::toDomain)
+                .toList();
+    }
+
+    @Override
+    public void deleteById(Long id) {
+        springDataAiDraftRepository.deleteById(id);
     }
 }

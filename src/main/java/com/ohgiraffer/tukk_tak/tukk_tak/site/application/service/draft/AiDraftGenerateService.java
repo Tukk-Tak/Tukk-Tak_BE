@@ -4,6 +4,7 @@ package com.ohgiraffer.tukk_tak.tukk_tak.site.application.service.draft;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.application.policy.AiDraftPolicy;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.application.port.GenerateAiDraftPort;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.application.port.GenerateAiDraftPort.GeneratedAiDraft;
+import com.ohgiraffer.tukk_tak.tukk_tak.site.application.support.SiteRowIdAssigner;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.application.usecase.draft.AiDraftGenerateUsecase;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.exception.AiDraftAlreadyProcessedException;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.exception.AiDraftGenerationException;
@@ -24,12 +25,13 @@ public class AiDraftGenerateService implements AiDraftGenerateUsecase {
 
     // AI 초안 생성용 서비스
 
-    private static final String FAIL_REASON = "AI 초안 생성에 실패했어요.";
+    private static final String FAIL_MESSAGE = "AI 초안 생성에 실패했어요.";
 
     private final AiDraftRepository aiDraftRepository;
     private final GenerateAiDraftPort generateAiDraftPort;
     private final AiDraftPolicy aiDraftPolicy;
     private final AiDraftResultProcessor aiDraftResultProcessor;
+    private final SiteRowIdAssigner siteRowIdAssigner;
 
     @Value("${ai.max-attempts}")
     private int maxAttempts;
@@ -44,10 +46,10 @@ public class AiDraftGenerateService implements AiDraftGenerateUsecase {
             }
 
             GeneratedAiDraft generated = generateWithRetry(draft.getInput());
-            aiDraftResultProcessor.complete(draftId, generated.theme(), generated.rows());
+            aiDraftResultProcessor.complete(
+                    draftId, generated.theme(), siteRowIdAssigner.assign(generated.rows()));
 
         } catch (AiDraftAlreadyProcessedException e) {
-            // 이미 실패 처리된 초안(stale 정리 등)에 늦게 도착한 결과는 버린다
             log.info("이미 처리된 AI 초안이라 결과를 버려요. draftId={}", draftId);
         } catch (Exception e) {
             log.error("AI 초안 생성에 실패했어요. draftId={}", draftId, e);
@@ -72,10 +74,10 @@ public class AiDraftGenerateService implements AiDraftGenerateUsecase {
         throw last;
     }
 
-    // 실패 처리도 실패하면 PENDING으로 남겨두고, 나중에 stale 정리가 처리
+    // 실패 처리도 실패하면 PENDING으로 남겨두고 나중에 stale 정리가 처리
     private void fail(Long draftId) {
         try {
-            aiDraftResultProcessor.fail(draftId, FAIL_REASON);
+            aiDraftResultProcessor.fail(draftId, FAIL_MESSAGE);
         } catch (AiDraftAlreadyProcessedException e) {
             log.info("이미 처리된 AI 초안이에요. draftId={}", draftId);
         } catch (Exception e) {

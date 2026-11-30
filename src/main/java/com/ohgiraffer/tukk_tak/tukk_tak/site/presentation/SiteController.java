@@ -40,7 +40,7 @@ public class SiteController {
 
         SaveSiteResponse result =SaveSiteResponse.from(
                 siteCommandUsecase.saveSite(
-                        new SaveSiteCommand(customUserPrincipal.getId(), request.siteId(),
+                        new SaveSiteCommand(customUserPrincipal.getId(), request.siteId(),request.aiDraftId(),
                                         request.title(),request.theme(),request.rows())));
 
         return ResponseEntity.status(HttpStatus.OK)

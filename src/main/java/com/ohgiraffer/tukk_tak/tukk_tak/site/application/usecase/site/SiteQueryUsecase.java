@@ -27,7 +27,8 @@ public interface SiteQueryUsecase {
             int savedLimit,
             int publishedCount,
             int publishedLimit,
-            List<SiteInfo> sites
+            List<SiteInfo> sites,
+            List<AiDraftInfo> aiDrafts
     ) {}
 
     record SiteInfo(
@@ -40,5 +41,10 @@ public interface SiteQueryUsecase {
             DeploymentStatus deploymentStatus,   // DRAFT는 null
             String url,                          // DRAFT는 null
             LocalDateTime deployedAt             // DRAFT는 null
+    ) {}
+
+    record AiDraftInfo(
+            Long draftId,
+            LocalDateTime createdAt
     ) {}
 }

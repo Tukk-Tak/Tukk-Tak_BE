@@ -1,6 +1,8 @@
 package com.ohgiraffer.tukk_tak.tukk_tak.site.application.policy;
 
 import com.ohgiraffer.tukk_tak.tukk_tak.site.application.command.CreateAiDraftCommand;
+import com.ohgiraffer.tukk_tak.tukk_tak.site.application.support.SiteRowsValidator;
+import com.ohgiraffer.tukk_tak.tukk_tak.site.application.support.SiteThemeValidator;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.exception.AiDraftAlreadyGeneratingException;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.exception.AiDraftGenerationException;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.exception.AiDraftLimitExceededException;
@@ -8,6 +10,7 @@ import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.exception.InvalidAiDraftInpu
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.model.Industry;
 import com.ohgiraffer.tukk_tak.tukk_tak.subscription.domain.model.PlanLimit;
 import com.ohgiraffer.tukk_tak.tukk_tak.subscription.domain.model.PlanName;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.HashSet;
@@ -16,10 +19,14 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 @Component
+@RequiredArgsConstructor
 public class AiDraftPolicy {
 
     private static final int MAX_HIGHLIGHT_COUNT = 3;
     private static final Pattern HEX_COLOR = Pattern.compile("^#[0-9A-Fa-f]{6}$");
+
+    private final SiteThemeValidator siteThemeValidator;
+    private final SiteRowsValidator siteRowsValidator;
 
     // 이미 만들고 있는 초안이 있으면 막음
     public void validateNotGenerating(boolean existsPending) {
@@ -62,11 +69,13 @@ public class AiDraftPolicy {
 
     // AI가 만든 결과가 쓸 수 있는 모양인지 검사
     public void validateGenerated(Map<String, Object> theme, List<Map<String, Object>> rows) {
-        if (theme == null || theme.isEmpty()) {
-            throw new AiDraftGenerationException("AI 응답에 테마가 없어요.");
+        String themeError = siteThemeValidator.findError(theme);
+        if (themeError != null) {
+            throw new AiDraftGenerationException("AI 응답 테마가 올바르지 않아요. " + themeError);
         }
-        if (rows == null || rows.isEmpty()) {
-            throw new AiDraftGenerationException("AI 응답에 본문이 없어요.");
+        String rowsError = siteRowsValidator.findError(rows);
+        if (rowsError != null) {
+            throw new AiDraftGenerationException("AI 응답 본문이 올바르지 않아요. " + rowsError);
         }
     }
 

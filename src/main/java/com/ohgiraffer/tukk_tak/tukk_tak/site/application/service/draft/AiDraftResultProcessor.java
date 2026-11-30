@@ -37,9 +37,9 @@ public class AiDraftResultProcessor {
 
     // 생성 실패 - 횟수 되돌리기 + 실패 알림 + 실패 저장
     @Transactional
-    public void fail(Long draftId, String reason) {
+    public void fail(Long draftId, String message) {
         AiDraft draft = findDraft(draftId);
-        draft.fail(reason);
+        draft.fail(message);
 
         updateAiUsagePort.decreaseAiUsage(draft.getMemberId());
         aiDraftNotificationPublisher.publishFail(draft.getMemberId(), draft.getId());

@@ -5,8 +5,10 @@ import com.ohgiraffer.tukk_tak.tukk_tak.site.application.port.GetDeploymentPort.
 import com.ohgiraffer.tukk_tak.tukk_tak.site.application.port.GetMemberPlanPort;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.application.usecase.site.SiteQueryUsecase;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.exception.SiteNotFoundException;
+import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.model.AiDraftStatus;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.model.Site;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.model.SiteStatus;
+import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.repository.AiDraftRepository;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.repository.SiteContentRepository;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.repository.SiteContentRepository.SiteContent;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.repository.SiteRepository;
@@ -27,6 +29,7 @@ public class SiteQueryService implements SiteQueryUsecase {
     private final SiteContentRepository siteContentRepository;
     private final GetMemberPlanPort getMemberPlanPort;
     private final GetDeploymentPort getDeploymentPort;
+    private final AiDraftRepository aiDraftRepository;
 
     @Override
     public SiteListResult getSiteList(Long memberId) {
@@ -68,12 +71,20 @@ public class SiteQueryService implements SiteQueryUsecase {
                 })
                 .toList();
 
+        // 저장하지 않은 완료된 AI 초안
+        // 저장하면 삭제되고 안 건드리면 8일 뒤 삭제
+        List<AiDraftInfo> aiDrafts = aiDraftRepository
+                .findByMemberIdAndStatusOrderByIdDesc(memberId, AiDraftStatus.COMPLETED).stream()
+                .map(draft -> new AiDraftInfo(draft.getId(), draft.getCreatedAt()))
+                .toList();
+
         return new SiteListResult(
                 sites.size(),
                 limit.saveLimit(),
                 publishedIds.size(),
                 limit.publishLimit(),
-                siteInfos
+                siteInfos,
+                aiDrafts
         );
     }
 

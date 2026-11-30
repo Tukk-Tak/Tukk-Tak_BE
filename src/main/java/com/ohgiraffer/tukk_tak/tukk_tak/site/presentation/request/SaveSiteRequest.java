@@ -12,6 +12,8 @@ public record SaveSiteRequest(
 
         Long siteId,
 
+        Long aiDraftId,
+
         @NotBlank
         @Size(max = 100, message = "상호명은 100자 이하로 입력해 주세요.")
         String title,
