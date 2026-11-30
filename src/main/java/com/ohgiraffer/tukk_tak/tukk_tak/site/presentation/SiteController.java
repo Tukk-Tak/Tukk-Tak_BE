@@ -5,6 +5,7 @@ import com.ohgiraffer.tukk_tak.tukk_tak.global.security.user.CustomUserPrincipal
 import com.ohgiraffer.tukk_tak.tukk_tak.site.application.command.CreateAiDraftCommand;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.application.command.SaveSiteCommand;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.application.usecase.draft.AiDraftCommandUsecase;
+import com.ohgiraffer.tukk_tak.tukk_tak.site.application.usecase.draft.AiDraftQueryUsecase;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.application.usecase.site.SiteCommandUsecase;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.application.usecase.site.SiteQueryUsecase;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.presentation.request.CreateAiDraftRequest;
@@ -29,6 +30,7 @@ public class SiteController {
     private final SiteCommandUsecase siteCommandUsecase;
     private final SiteQueryUsecase siteQueryUsecase;
     private final AiDraftCommandUsecase aiDraftCommandUsecase;
+    private final AiDraftQueryUsecase aiDraftQueryUsecase;
 
     @PutMapping("/save") // 저장/수정
     public ResponseEntity<ApiResponse<SaveSiteResponse>> saveSite(
@@ -138,9 +140,25 @@ public class SiteController {
         );
 
         return ResponseEntity.status(HttpStatus.ACCEPTED)
-                .body(ApiResponse.success(
+                .body(ApiResponse.accepted(
                         SiteResponseCode.AI_DRAFT_CREATE_SUCCESS,
                         SiteResponseMessage.AI_DRAFT_CREATE_SUCCESS,
+                        response
+                ));
+    }
+
+    @GetMapping("/ai/{draftId}") // AI 초안 결과 조회
+    public ResponseEntity<ApiResponse<GetAiDraftResponse>> getAiDraft(
+            @AuthenticationPrincipal CustomUserPrincipal customUserPrincipal,
+            @PathVariable Long draftId
+    ) {
+        GetAiDraftResponse response = GetAiDraftResponse.from(
+                aiDraftQueryUsecase.getAiDraft(draftId, customUserPrincipal.getId()));
+
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(ApiResponse.success(
+                        SiteResponseCode.GET_SUCCESS,
+                        SiteResponseMessage.GET_SUCCESS,
                         response
                 ));
     }

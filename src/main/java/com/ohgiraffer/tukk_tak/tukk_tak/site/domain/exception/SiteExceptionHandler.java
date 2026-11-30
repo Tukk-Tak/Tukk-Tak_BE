@@ -63,6 +63,18 @@ public class SiteExceptionHandler {
         return build(HttpStatus.CONFLICT, "AI_DRAFT_ALREADY_PROCESSED", e.getMessage());
     }
 
+    // 없거나 만료된 AI 초안
+    @ExceptionHandler(AiDraftNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleAiDraftNotFound(AiDraftNotFoundException e) {
+        return build(HttpStatus.NOT_FOUND, "AI_DRAFT_NOT_FOUND", e.getMessage());
+    }
+
+    // 본인 AI 초안이 아닌 경우
+    @ExceptionHandler(AiDraftForbiddenException.class)
+    public ResponseEntity<ApiErrorResponse> handleAiDraftForbidden(AiDraftForbiddenException e) {
+        return build(HttpStatus.FORBIDDEN, "AI_DRAFT_FORBIDDEN", e.getMessage());
+    }
+
     private ResponseEntity<ApiErrorResponse> build(HttpStatus status, String code, String message) {
         return ResponseEntity.status(status)
                 .body(ApiErrorResponse.of(status.value(), code, message));
