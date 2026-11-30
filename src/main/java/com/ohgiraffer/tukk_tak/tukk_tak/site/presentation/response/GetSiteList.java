@@ -1,7 +1,7 @@
 package com.ohgiraffer.tukk_tak.tukk_tak.site.presentation.response;
 
 import com.ohgiraffer.tukk_tak.tukk_tak.deployment.domain.model.DeploymentStatus;
-import com.ohgiraffer.tukk_tak.tukk_tak.site.application.usecase.SiteQueryUsecase;
+import com.ohgiraffer.tukk_tak.tukk_tak.site.application.usecase.site.SiteQueryUsecase;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.model.SiteStatus;
 
 import java.time.LocalDateTime;

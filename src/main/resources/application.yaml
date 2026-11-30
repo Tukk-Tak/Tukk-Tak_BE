@@ -68,6 +68,12 @@ app:
   mongo:
     uri: ${MONGODB_URI:mongodb://${MONGO_USERNAME:tukktak}:${MONGO_PASSWORD:tukktak}@${MONGO_HOST:localhost}:${MONGO_PORT:27017}/${MONGO_DATABASE:tukktak}?authSource=${MONGO_DATABASE:tukktak}}
     database: ${MONGO_DATABASE:tukktak}
+  # ==== 비동기 ====
+  async:
+    core-pool-size: 4
+    max-pool-size: 8
+    queue-capacity: 100
+    thread-name-prefix: async-
 
   # ===== 로그인 쿠키 (refresh token) =====
   cookie:

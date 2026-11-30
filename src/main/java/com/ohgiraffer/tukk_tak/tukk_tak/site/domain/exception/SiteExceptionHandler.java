@@ -45,6 +45,24 @@ public class SiteExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, "INVALID_SITE_IMAGE", e.getMessage());
     }
 
+    // 이미 AI 초안을 만들고 있는 경우
+    @ExceptionHandler(AiDraftAlreadyGeneratingException.class)
+    public ResponseEntity<ApiErrorResponse> handleAiDraftAlreadyGenerating(AiDraftAlreadyGeneratingException e) {
+        return build(HttpStatus.CONFLICT, "AI_DRAFT_ALREADY_GENERATING", e.getMessage());
+    }
+
+    // AI 초안 입력값이 규칙에 맞지 않는 경우
+    @ExceptionHandler(InvalidAiDraftInputException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidAiDraftInput(InvalidAiDraftInputException e) {
+        return build(HttpStatus.BAD_REQUEST, "INVALID_AI_DRAFT_INPUT", e.getMessage());
+    }
+
+    // 이미 완료되었거나 실패한 AI 초안을 다시 처리하려는 경우
+    @ExceptionHandler(AiDraftAlreadyProcessedException.class)
+    public ResponseEntity<ApiErrorResponse> handleAiDraftAlreadyProcessed(AiDraftAlreadyProcessedException e) {
+        return build(HttpStatus.CONFLICT, "AI_DRAFT_ALREADY_PROCESSED", e.getMessage());
+    }
+
     private ResponseEntity<ApiErrorResponse> build(HttpStatus status, String code, String message) {
         return ResponseEntity.status(status)
                 .body(ApiErrorResponse.of(status.value(), code, message));

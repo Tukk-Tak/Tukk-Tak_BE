@@ -1,9 +1,9 @@
-package com.ohgiraffer.tukk_tak.tukk_tak.site.application.service;
+package com.ohgiraffer.tukk_tak.tukk_tak.site.application.service.site;
 
 import com.ohgiraffer.tukk_tak.tukk_tak.site.application.port.GetDeploymentPort;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.application.port.GetDeploymentPort.DeploymentSummary;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.application.port.GetMemberPlanPort;
-import com.ohgiraffer.tukk_tak.tukk_tak.site.application.usecase.SiteQueryUsecase;
+import com.ohgiraffer.tukk_tak.tukk_tak.site.application.usecase.site.SiteQueryUsecase;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.exception.SiteNotFoundException;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.model.Site;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.model.SiteStatus;

@@ -2,9 +2,12 @@ package com.ohgiraffer.tukk_tak.tukk_tak.site.presentation;
 
 import com.ohgiraffer.tukk_tak.tukk_tak.global.response.ApiResponse;
 import com.ohgiraffer.tukk_tak.tukk_tak.global.security.user.CustomUserPrincipal;
+import com.ohgiraffer.tukk_tak.tukk_tak.site.application.command.CreateAiDraftCommand;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.application.command.SaveSiteCommand;
-import com.ohgiraffer.tukk_tak.tukk_tak.site.application.usecase.SiteCommandUsecase;
-import com.ohgiraffer.tukk_tak.tukk_tak.site.application.usecase.SiteQueryUsecase;
+import com.ohgiraffer.tukk_tak.tukk_tak.site.application.usecase.draft.AiDraftCommandUsecase;
+import com.ohgiraffer.tukk_tak.tukk_tak.site.application.usecase.site.SiteCommandUsecase;
+import com.ohgiraffer.tukk_tak.tukk_tak.site.application.usecase.site.SiteQueryUsecase;
+import com.ohgiraffer.tukk_tak.tukk_tak.site.presentation.request.CreateAiDraftRequest;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.presentation.request.SaveSiteRequest;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.presentation.response.*;
 import jakarta.validation.Valid;
@@ -25,6 +28,7 @@ public class SiteController {
 
     private final SiteCommandUsecase siteCommandUsecase;
     private final SiteQueryUsecase siteQueryUsecase;
+    private final AiDraftCommandUsecase aiDraftCommandUsecase;
 
     @PutMapping("/save") // 저장/수정
     public ResponseEntity<ApiResponse<SaveSiteResponse>> saveSite(
@@ -104,6 +108,40 @@ public class SiteController {
                         SiteResponseCode.GET_SUCCESS,
                         SiteResponseMessage.GET_SUCCESS,
                         result
+                ));
+    }
+
+    @PostMapping("/ai/generate")
+    public ResponseEntity<ApiResponse<CreateAiDraftResponse>> createAiDraft(
+            @AuthenticationPrincipal CustomUserPrincipal customUserPrincipal,
+            @RequestBody @Valid CreateAiDraftRequest request
+    ) {
+        CreateAiDraftResponse response = CreateAiDraftResponse.from(
+                aiDraftCommandUsecase.createAiDraft(new CreateAiDraftCommand(
+                        customUserPrincipal.getId(),
+                        request.storeName(),
+                        request.industry(),
+                        request.industryCustom(),
+                        request.location(),
+                        request.moodKeywords(),
+                        request.colors(),
+                        request.moodDescription(),
+                        request.menuCount(),
+                        request.photoCount(),
+                        request.footerItems(),
+                        request.businessHours(),
+                        request.businessPhone(),
+                        request.address(),
+                        request.highlights(),
+                        request.customHighlight()
+                ))
+        );
+
+        return ResponseEntity.status(HttpStatus.ACCEPTED)
+                .body(ApiResponse.success(
+                        SiteResponseCode.AI_DRAFT_CREATE_SUCCESS,
+                        SiteResponseMessage.AI_DRAFT_CREATE_SUCCESS,
+                        response
                 ));
     }
 }
