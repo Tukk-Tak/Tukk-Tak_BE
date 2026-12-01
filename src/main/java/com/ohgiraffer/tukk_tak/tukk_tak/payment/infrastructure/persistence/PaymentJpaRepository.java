@@ -31,7 +31,7 @@ public interface PaymentJpaRepository extends JpaRepository<PaymentJpaEntity, Lo
             + "p.orderId, p.method, s.planName, p.months, p.amount, p.status, s.startDate, s.endDate, p.paidAt) "
             + "from PaymentJpaEntity p, SubscriptionJpaEntity s "
             + "where p.subscriptionId = s.id and p.memberId = :memberId "
-            + "order by p.paidAt desc",
+            + "order by p.paidAt desc, p.id desc",
             countQuery = "select count(p) from PaymentJpaEntity p where p.memberId = :memberId")
     Page<PaymentHistory> findHistory(@Param("memberId") Long memberId, Pageable pageable);
 

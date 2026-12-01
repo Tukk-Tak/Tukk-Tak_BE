@@ -91,9 +91,7 @@ public interface SubscriptionJpaRepository extends JpaRepository<SubscriptionJpa
     // 한 번의 UPDATE로 만료 처리 (영향받은 행 수를 돌려준다)
     @Modifying(clearAutomatically = true)
     @Query("update SubscriptionJpaEntity s set s.status = :expired "
-            + "where s.status = :active and s.endDate < :today")
-    int markExpired(@Param("active") SubscriptionStatus active,
-                    @Param("expired") SubscriptionStatus expired,
-                    @Param("today") LocalDate today);
-
+            + "where s.memberId = :memberId and s.status = :active and s.endDate < :today")
+    int markExpired(@Param("memberId") Long memberId, @Param("active") SubscriptionStatus active,
+                    @Param("expired") SubscriptionStatus expired, @Param("today") LocalDate today);
 }

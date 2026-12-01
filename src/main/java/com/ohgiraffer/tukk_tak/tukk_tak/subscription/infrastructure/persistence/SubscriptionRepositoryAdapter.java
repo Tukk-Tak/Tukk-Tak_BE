@@ -92,8 +92,8 @@ public class SubscriptionRepositoryAdapter implements SubscriptionRepository {
 
     @Override
     @Transactional
-    public int markExpired(LocalDate today) {
-        return jpaRepository.markExpired(SubscriptionStatus.ACTIVE, SubscriptionStatus.EXPIRED, today);
+    public int markExpired(Long memberId, LocalDate today) {
+        return jpaRepository.markExpired(memberId, SubscriptionStatus.ACTIVE, SubscriptionStatus.EXPIRED, today);
     }
 
 }

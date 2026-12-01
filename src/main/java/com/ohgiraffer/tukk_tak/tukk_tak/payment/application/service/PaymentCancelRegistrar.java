@@ -2,8 +2,10 @@ package com.ohgiraffer.tukk_tak.tukk_tak.payment.application.service;
 
 import com.ohgiraffer.tukk_tak.tukk_tak.payment.domain.model.Payment;
 import com.ohgiraffer.tukk_tak.tukk_tak.payment.domain.repository.PaymentRepository;
+import com.ohgiraffer.tukk_tak.tukk_tak.subscription.domain.event.SubscriptionChangedEvent;
 import com.ohgiraffer.tukk_tak.tukk_tak.subscription.domain.repository.SubscriptionRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,6 +23,7 @@ public class PaymentCancelRegistrar {
 
     private final PaymentRepository paymentRepository;
     private final SubscriptionRepository subscriptionRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     // 이미 취소된 결제면 아무것도 바꾸지 않고 false (같은 웹훅이 여러 번 와도 한 번만 반영된다)
     @Transactional
@@ -29,6 +32,7 @@ public class PaymentCancelRegistrar {
             return false;
         }
         subscriptionRepository.cancel(payment.getSubscriptionId(), canceledAt);
+        eventPublisher.publishEvent(new SubscriptionChangedEvent(payment.getMemberId()));
         return true;
     }
 

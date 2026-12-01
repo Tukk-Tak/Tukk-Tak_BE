@@ -43,6 +43,6 @@ public interface SubscriptionRepository {
     List<Long> findMemberIdsWithExpired(LocalDate today);
 
     // 만료일이 지난 ACTIVE 구독을 EXPIRED로 바꾼다 (몇 번 실행해도 결과가 같다)
-    int markExpired(LocalDate today);
+    int markExpired(Long memberId, LocalDate today);
 
 }
