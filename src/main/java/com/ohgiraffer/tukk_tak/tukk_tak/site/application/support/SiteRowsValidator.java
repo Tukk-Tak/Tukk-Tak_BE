@@ -89,6 +89,7 @@ public class SiteRowsValidator {
             }
         }
 
+        // 헤더 푸터 히러오 갯수가 1보다 커지는 걸 막음
         if (headerCount > 1) {
             return "헤더는 1개까지만 쓸 수 있어요.";
         }
@@ -99,6 +100,30 @@ public class SiteRowsValidator {
             return "히어로는 1개까지만 쓸 수 있어요.";
         }
         return null;
+    }
+
+    /** AI 결과 검증용*/
+    // ai가 생성하는 웹사이트 초안에는 헤더랑 푸터가 반드시 있도록
+    public String findGeneratedError(List<Map<String, Object>> rows) {
+        String error = findError(rows);
+        if (error != null) {
+            return error;
+        }
+        if (countType(rows, "header") != 1) {
+            return "헤더가 1개여야 해요.";
+        }
+        if (countType(rows, "footer") != 1) {
+            return "푸터가 1개여야 해요.";
+        }
+        return null;
+    }
+
+    // findError를 통과한 rows에서만 호출
+    private long countType(List<Map<String, Object>> rows, String type) {
+        return rows.stream()
+                .flatMap(row -> ((List<?>) row.get("sections")).stream())
+                .filter(section -> section instanceof Map<?, ?> map && type.equals(map.get("type")))
+                .count();
     }
 
     private String findContentError(String type, Object rawContent) {
@@ -138,6 +163,11 @@ public class SiteRowsValidator {
             case "gallery" -> {
                 if (!(content.get("images") instanceof List<?> images) || images.isEmpty()) {
                     return "갤러리 사진이 없어요.";
+                }
+                for (Object image : images) {
+                    if (!(image instanceof Map<?, ?> imageMap) || !(imageMap.get("url") instanceof String)) {
+                        return "갤러리 사진 형식이 올바르지 않아요.";
+                    }
                 }
             }
             default -> { }

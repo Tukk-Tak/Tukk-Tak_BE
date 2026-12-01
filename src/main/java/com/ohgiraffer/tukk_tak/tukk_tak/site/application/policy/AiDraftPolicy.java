@@ -73,7 +73,7 @@ public class AiDraftPolicy {
         if (themeError != null) {
             throw new AiDraftGenerationException("AI 응답 테마가 올바르지 않아요. " + themeError);
         }
-        String rowsError = siteRowsValidator.findError(rows);
+        String rowsError = siteRowsValidator.findGeneratedError(rows);
         if (rowsError != null) {
             throw new AiDraftGenerationException("AI 응답 본문이 올바르지 않아요. " + rowsError);
         }

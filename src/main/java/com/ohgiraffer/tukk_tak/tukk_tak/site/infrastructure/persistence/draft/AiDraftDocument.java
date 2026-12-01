@@ -10,6 +10,7 @@ import org.springframework.data.mongodb.core.index.CompoundIndex;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -37,6 +38,10 @@ public class AiDraftDocument {
 
     private Long memberId;
 
+    private Long usageSubscriptionId;
+
+    private LocalDate usageCycleStart;
+
     private Map<String, Object> input;
 
     private AiDraftStatus status;
@@ -57,6 +62,8 @@ public class AiDraftDocument {
         AiDraftDocument document = new AiDraftDocument();
         document.id = aiDraft.getId();
         document.memberId = aiDraft.getMemberId();
+        document.usageSubscriptionId = aiDraft.getUsageSubscriptionId();
+        document.usageCycleStart = aiDraft.getUsageCycleStart();
         document.input = aiDraft.getInput();
         document.status = aiDraft.getStatus();
         document.theme = aiDraft.getTheme();
@@ -71,6 +78,8 @@ public class AiDraftDocument {
         return AiDraft.builder()
                 .id(id)
                 .memberId(memberId)
+                .usageSubscriptionId(usageSubscriptionId)
+                .usageCycleStart(usageCycleStart)
                 .input(input)
                 .status(status)
                 .theme(theme)

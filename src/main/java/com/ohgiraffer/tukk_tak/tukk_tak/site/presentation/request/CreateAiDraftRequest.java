@@ -27,7 +27,7 @@ public record CreateAiDraftRequest(
         String location,
 
         @NotEmpty @Size(max = 3)
-        List<MoodKeyword> moodKeywords,
+        List<@NotNull MoodKeyword> moodKeywords,
 
         @NotEmpty @Size(max = 3)
         List<String> colors,
@@ -42,14 +42,14 @@ public record CreateAiDraftRequest(
         PhotoCount photoCount,
 
         @NotEmpty
-        List<FooterItem> footerItems,
+        List<@NotNull FooterItem> footerItems,
 
         String businessHours,
         @Size(max = 20) String businessPhone,
         @Size(max = 100) String address,
 
         @Size(max = 3)
-        List<Highlight> highlights,
+        List<@NotNull Highlight> highlights,
 
         @Size(max = 3)
         List<@NotBlank @Size(max = 12) String> customHighlights

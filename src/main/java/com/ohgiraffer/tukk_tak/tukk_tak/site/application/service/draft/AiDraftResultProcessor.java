@@ -41,7 +41,7 @@ public class AiDraftResultProcessor {
         AiDraft draft = findDraft(draftId);
         draft.fail(message);
 
-        updateAiUsagePort.decreaseAiUsage(draft.getMemberId());
+        updateAiUsagePort.decreaseAiUsage(draft.getUsageSubscriptionId(), draft.getUsageCycleStart());
         aiDraftNotificationPublisher.publishFail(draft.getMemberId(), draft.getId());
         aiDraftRepository.save(draft);
     }

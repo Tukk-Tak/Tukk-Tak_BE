@@ -18,6 +18,8 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.ohgiraffer.tukk_tak.tukk_tak.site.application.port.UpdateAiUsagePort.AiUsageCharge;
+import java.util.Optional;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -43,21 +45,24 @@ public class AiDraftCommandService implements AiDraftCommandUsecase {
                 aiDraftRepository.existsByMemberIdAndStatus(memberId, AiDraftStatus.PENDING));
 
         // 요청할 때 먼저 횟수를 올리고 실패하면 롤백이나 되돌리기로 복구
-        boolean increased = updateAiUsagePort.increaseAiUsage(memberId);
+        Optional<AiUsageCharge> charge = updateAiUsagePort.increaseAiUsage(memberId);
         PlanName plan = getMemberPlanPort.getPlan(memberId);
-        aiDraftPolicy.validateUsageIncreased(increased, plan);
+        aiDraftPolicy.validateUsageIncreased(charge.isPresent(), plan);
 
         AiDraft saved;
         try {
-            saved = aiDraftRepository.save(AiDraft.create(memberId, toInput(command)));
+            saved = aiDraftRepository.save(AiDraft.create(
+                    memberId,
+                    charge.get().subscriptionId(),
+                    charge.get().cycleStart(),
+                    toInput(command)));
         } catch (DuplicateKeyException e) {
-            // 동시에 두 번 요청해서 PENDING 유니크 인덱스에 걸린 경우
+            // 동시에 두 번 요청 들어간 경우
             throw new AiDraftAlreadyGeneratingException("이미 AI 초안을 만들고 있어요. 완료된 뒤에 다시 시도해 주세요.");
         }
 
         // 커밋된 뒤에 백그라운드 생성을 시작 (리스너는 AFTER_COMMIT)
         eventPublisher.publishEvent(new AiDraftCreatedEvent(saved.getId()));
-
         return new CreateAiDraftResult(saved.getId(), saved.getStatus());
     }
 

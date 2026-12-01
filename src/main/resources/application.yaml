@@ -114,7 +114,7 @@ ai:
   provider: gemini
   api-key: ${AI_API_KEY}
   model: gemini-3.5-flash-lite
-  max-attempts: 2
+  max-attempts: 3
   timeout: 2m
   pending-timeout: 5m
 

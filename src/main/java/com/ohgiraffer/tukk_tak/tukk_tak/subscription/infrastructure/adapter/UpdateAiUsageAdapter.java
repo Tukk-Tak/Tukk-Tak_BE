@@ -11,9 +11,11 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
+import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
@@ -26,7 +28,7 @@ public class UpdateAiUsageAdapter implements UpdateAiUsagePort {
 
     @Override
     @Transactional
-    public boolean increaseAiUsage(Long memberId) {
+    public Optional<AiUsageCharge> increaseAiUsage(Long memberId) {
         LocalDate today = LocalDate.now(SEOUL);
         SubscriptionJpaEntity subscription = currentSubscription(memberId, today);
 
@@ -35,17 +37,19 @@ public class UpdateAiUsageAdapter implements UpdateAiUsagePort {
         int limit = PlanLimits.of(plan).aiUsageLimit();
 
         int updated = subscriptionJpaRepository.increaseAiUsage(subscription.getId(), cycleStart, limit);
-        return updated > 0;
+        return updated > 0
+                ? Optional.of(new AiUsageCharge(subscription.getId(), cycleStart))
+                : Optional.empty();
     }
 
+    // 구독을 다시 고르지 않고 올렸던 구독과 주기 그대로 재사용
+    // 만약에 ai 초안을 만들고 있는 도중에 구독 플랜을 변경했고 하필 그 ai 초안 생성이 실패했다면
+    // ai 구독 횟수 차감은 새로 바꾼 구독 플랜 기준으로 되게 되니까 그걸 막기 위함
+    // 자칫하면 ai 사용 횟수가 음수가 되거나 무료로 ai 초안 생성 기회를 한 번 더 주게 됨
     @Override
     @Transactional
-    public void decreaseAiUsage(Long memberId) {
-        LocalDate today = LocalDate.now(SEOUL);
-        SubscriptionJpaEntity subscription = currentSubscription(memberId, today);
-
-        LocalDate cycleStart = currentCycleStart(subscription, subscription.getPlanName(), today);
-        subscriptionJpaRepository.decreaseAiUsage(subscription.getId(), cycleStart);
+    public void decreaseAiUsage(Long subscriptionId, LocalDate cycleStart) {
+        subscriptionJpaRepository.decreaseAiUsage(subscriptionId, cycleStart);
     }
 
     // 오늘 이용 중인 구독 중 가장 높은 플랜
@@ -62,7 +66,8 @@ public class UpdateAiUsageAdapter implements UpdateAiUsagePort {
         if (!PlanLimits.of(plan).aiResets()) {
             return startDate;
         }
-        long months = ChronoUnit.MONTHS.between(startDate, today);
-        return startDate.plusMonths(months);
+        long months = ChronoUnit.MONTHS.between(YearMonth.from(startDate), YearMonth.from(today));
+        LocalDate cycleStart = startDate.plusMonths(months);
+        return cycleStart.isAfter(today) ? startDate.plusMonths(months - 1) : cycleStart;
     }
 }
