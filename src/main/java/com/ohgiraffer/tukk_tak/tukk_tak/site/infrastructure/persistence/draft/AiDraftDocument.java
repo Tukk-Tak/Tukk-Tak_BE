@@ -6,6 +6,7 @@ import org.springframework.data.annotation.Id;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.springframework.data.annotation.Version;
 import org.springframework.data.mongodb.core.index.CompoundIndex;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
@@ -36,6 +37,9 @@ public class AiDraftDocument {
     @Id
     private Long id;
 
+    @Version
+    private Long version;
+
     private Long memberId;
 
     private Long usageSubscriptionId;
@@ -61,6 +65,7 @@ public class AiDraftDocument {
     public static AiDraftDocument fromDomain(AiDraft aiDraft) {
         AiDraftDocument document = new AiDraftDocument();
         document.id = aiDraft.getId();
+        document.version = aiDraft.getVersion();
         document.memberId = aiDraft.getMemberId();
         document.usageSubscriptionId = aiDraft.getUsageSubscriptionId();
         document.usageCycleStart = aiDraft.getUsageCycleStart();
@@ -77,6 +82,7 @@ public class AiDraftDocument {
     public AiDraft toDomain() {
         return AiDraft.builder()
                 .id(id)
+                .version(version)
                 .memberId(memberId)
                 .usageSubscriptionId(usageSubscriptionId)
                 .usageCycleStart(usageCycleStart)

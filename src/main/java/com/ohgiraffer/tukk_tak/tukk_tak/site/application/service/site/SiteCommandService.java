@@ -6,13 +6,12 @@ import com.ohgiraffer.tukk_tak.tukk_tak.site.application.policy.SaveSitePolicy;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.application.policy.SiteImagePolicy;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.application.port.GetMemberPlanPort;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.application.usecase.site.SiteCommandUsecase;
+import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.event.AiDraftDeleteEvent;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.event.SiteDeletedEvent;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.event.SiteImageCleanupEvent;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.exception.SiteNotFoundException;
-import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.model.AiDraftStatus;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.model.Site;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.model.SiteStatus;
-import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.repository.AiDraftRepository;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.repository.SiteContentRepository;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.repository.SiteRepository;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.application.support.SiteImageKeyExtractor;
@@ -42,7 +41,6 @@ public class SiteCommandService implements SiteCommandUsecase {
     private final SiteImagePolicy siteImagePolicy;
     private final S3FileStorage s3FileStorage;
     private final SiteImageKeyExtractor siteImageKeyExtractor;
-    private final AiDraftRepository aiDraftRepository;
 
     /**
      * mysql은 JPA에 영향을 받아서 트랜잭셔널로 되돌려지지만
@@ -86,7 +84,7 @@ public class SiteCommandService implements SiteCommandUsecase {
 
         // AI 초안에서 시작한 최초 저장이면 그 초안은 목록에서 빠지도록 삭제
         if (command.siteId() == null && command.aiDraftId() != null) {
-            deleteAiDraft(command.aiDraftId(), command.memberId());
+            eventPublisher.publishEvent(new AiDraftDeleteEvent(command.aiDraftId(), command.memberId()));
         }
 
         return new SaveSiteResult(saved.getId(), saved.getLastSavedAt());
@@ -140,16 +138,5 @@ public class SiteCommandService implements SiteCommandUsecase {
 
         site.update(command.memberId(), command.title());   // 본인 사이트가 아니면 403
         return site;
-    }
-
-    private void deleteAiDraft(Long aiDraftId, Long memberId) {
-        try {
-            aiDraftRepository.findById(aiDraftId)
-                    .filter(draft -> draft.isOwnedBy(memberId))
-                    .filter(draft -> draft.getStatus() == AiDraftStatus.COMPLETED)
-                    .ifPresent(draft -> aiDraftRepository.deleteById(draft.getId()));
-        } catch (Exception e) {
-            log.warn("저장한 AI 초안 삭제에 실패했어요. aiDraftId={}", aiDraftId, e);
-        }
     }
 }

@@ -13,6 +13,7 @@ import java.util.Map;
 public class AiDraft {
 
     private final Long id;
+    private final Long version;
     private final Long memberId;
     private final Map<String, Object> input;
     private final LocalDateTime createdAt;
@@ -26,10 +27,11 @@ public class AiDraft {
     private LocalDateTime completedAt;
 
     @Builder
-    private AiDraft(Long id, Long memberId, Map<String, Object> input, Long usageSubscriptionId, LocalDate usageCycleStart, AiDraftStatus status,
+    private AiDraft(Long id, Long version, Long memberId, Map<String, Object> input, Long usageSubscriptionId, LocalDate usageCycleStart, AiDraftStatus status,
                     Map<String, Object> theme, List<Map<String, Object>> rows,
                     String failReason, LocalDateTime createdAt, LocalDateTime completedAt) {
         this.id = id;
+        this.version = version;
         this.memberId = memberId;
         this.input = input;
         this.usageSubscriptionId = usageSubscriptionId;

@@ -8,6 +8,7 @@ import com.ohgiraffer.tukk_tak.tukk_tak.site.infrastructure.persistence.draft.Sp
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -20,6 +21,9 @@ import java.util.List;
 @Component
 @RequiredArgsConstructor
 public class AiDraftStaleScheduler {
+
+    /* ai 초안 생성 요청 이후
+    *  pending 상태로 5분이 넘어가면 실패처리하는 스케줄러 */
 
     private static final int BATCH_SIZE = 100;
     private static final String FAIL_MESSAGE  = "AI 초안 생성 시간이 초과됐어요.";
@@ -44,6 +48,8 @@ public class AiDraftStaleScheduler {
                 log.info("오래된 PENDING AI 초안을 실패 처리했어요. draftId={}", document.getId());
             } catch (AiDraftAlreadyProcessedException e) {
                 log.info("이미 처리된 AI 초안이에요. draftId={}", document.getId());
+            } catch (OptimisticLockingFailureException e) {
+                log.info("다른 처리가 먼저 끝났어요. draftId={}", document.getId());
             } catch (Exception e) {
                 log.error("오래된 AI 초안 실패 처리에 실패했어요. draftId={}", document.getId(), e);
             }

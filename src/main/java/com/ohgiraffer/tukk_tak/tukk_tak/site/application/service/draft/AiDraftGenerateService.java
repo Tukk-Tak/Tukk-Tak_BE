@@ -14,6 +14,7 @@ import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.repository.AiDraftRepository
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 
 import java.util.Map;
@@ -51,6 +52,8 @@ public class AiDraftGenerateService implements AiDraftGenerateUsecase {
 
         } catch (AiDraftAlreadyProcessedException e) {
             log.info("이미 처리된 AI 초안이라 결과를 버려요. draftId={}", draftId);
+        } catch (OptimisticLockingFailureException e) {
+            log.info("다른 처리가 먼저 끝나서 결과를 버려요. draftId={}", draftId);
         } catch (Exception e) {
             log.error("AI 초안 생성에 실패했어요. draftId={}", draftId, e);
             fail(draftId);
