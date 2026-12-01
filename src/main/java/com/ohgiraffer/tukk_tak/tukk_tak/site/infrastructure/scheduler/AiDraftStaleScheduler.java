@@ -34,7 +34,7 @@ public class AiDraftStaleScheduler {
     @Value("${ai.pending-timeout}")
     private Duration pendingTimeout;
 
-    // 1분마다 PENDING이 5분을 넘긴 초안을 FAILED 처리 (한 번에 최대 100개)
+    // 1분마다 PENDING이 8분을 넘긴 초안을 FAILED 처리 (한 번에 최대 100개)
     @Scheduled(cron = "0 * * * * *", zone = "Asia/Seoul")
     public void failStaleDrafts() {
         List<AiDraftDocument> stale = springDataAiDraftRepository.findByStatusAndCreatedAtBeforeOrderById(

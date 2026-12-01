@@ -116,7 +116,7 @@ ai:
   model: gemini-3.5-flash-lite
   max-attempts: 3
   timeout: 2m
-  pending-timeout: 5m
+  pending-timeout: 8m
 
   # ==== 결제 ====
 payment:
