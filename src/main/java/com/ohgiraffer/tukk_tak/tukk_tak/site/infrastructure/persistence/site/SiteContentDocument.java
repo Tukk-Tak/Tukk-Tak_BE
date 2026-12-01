@@ -1,4 +1,4 @@
-package com.ohgiraffer.tukk_tak.tukk_tak.site.infrastructure.persistence;
+package com.ohgiraffer.tukk_tak.tukk_tak.site.infrastructure.persistence.site;
 
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -8,7 +8,6 @@ import org.springframework.data.annotation.Version;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 

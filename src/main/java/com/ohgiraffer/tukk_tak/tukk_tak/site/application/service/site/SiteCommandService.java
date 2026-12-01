@@ -1,11 +1,12 @@
-package com.ohgiraffer.tukk_tak.tukk_tak.site.application.service;
+package com.ohgiraffer.tukk_tak.tukk_tak.site.application.service.site;
 
 import com.ohgiraffer.tukk_tak.tukk_tak.global.s3.S3FileStorage;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.application.command.SaveSiteCommand;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.application.policy.SaveSitePolicy;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.application.policy.SiteImagePolicy;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.application.port.GetMemberPlanPort;
-import com.ohgiraffer.tukk_tak.tukk_tak.site.application.usecase.SiteCommandUsecase;
+import com.ohgiraffer.tukk_tak.tukk_tak.site.application.usecase.site.SiteCommandUsecase;
+import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.event.AiDraftDeleteEvent;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.event.SiteDeletedEvent;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.event.SiteImageCleanupEvent;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.exception.SiteNotFoundException;
@@ -16,6 +17,7 @@ import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.repository.SiteRepository;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.application.support.SiteImageKeyExtractor;
 import com.ohgiraffer.tukk_tak.tukk_tak.subscription.domain.model.PlanName;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -25,6 +27,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
 import java.util.Set;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -56,6 +59,10 @@ public class SiteCommandService implements SiteCommandUsecase {
     @Override
     public SaveSiteResult saveSite(SaveSiteCommand command) {
 
+        saveSitePolicy.validateTheme(command.theme());
+        saveSitePolicy.validateRows(command.rows());
+        saveSitePolicy.validateImages(command.memberId(), command.rows());
+
         if (command.siteId() == null) {
             long savedCount = siteRepository.countByMemberId(command.memberId());
             PlanName plan = getMemberPlanPort.getPlan(command.memberId());
@@ -74,6 +81,11 @@ public class SiteCommandService implements SiteCommandUsecase {
 
         // 몽고는 마지막에 저장 - 여기서 예외가 나면 위의 mysql 저장도 롤백
         siteContentRepository.save(saved.getId(), command.theme(), command.rows());
+
+        // AI 초안에서 시작한 최초 저장이면 그 초안은 목록에서 빠지도록 삭제
+        if (command.siteId() == null && command.aiDraftId() != null) {
+            eventPublisher.publishEvent(new AiDraftDeleteEvent(command.aiDraftId(), command.memberId()));
+        }
 
         return new SaveSiteResult(saved.getId(), saved.getLastSavedAt());
     }

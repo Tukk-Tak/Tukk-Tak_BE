@@ -1,16 +1,18 @@
-package com.ohgiraffer.tukk_tak.tukk_tak.site.application.service;
+package com.ohgiraffer.tukk_tak.tukk_tak.site.application.service.site;
 
 import com.ohgiraffer.tukk_tak.tukk_tak.site.application.port.GetDeploymentPort;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.application.port.GetDeploymentPort.DeploymentSummary;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.application.port.GetMemberPlanPort;
-import com.ohgiraffer.tukk_tak.tukk_tak.site.application.usecase.SiteQueryUsecase;
+import com.ohgiraffer.tukk_tak.tukk_tak.site.application.usecase.site.SiteQueryUsecase;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.exception.SiteNotFoundException;
+import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.model.AiDraftStatus;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.model.Site;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.model.SiteStatus;
+import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.repository.AiDraftRepository;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.repository.SiteContentRepository;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.repository.SiteContentRepository.SiteContent;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.repository.SiteRepository;
-import com.ohgiraffer.tukk_tak.tukk_tak.subscription.domain.model.PlanLimit;
+import com.ohgiraffer.tukk_tak.tukk_tak.subscription.application.policy.PlanLimits;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,6 +29,7 @@ public class SiteQueryService implements SiteQueryUsecase {
     private final SiteContentRepository siteContentRepository;
     private final GetMemberPlanPort getMemberPlanPort;
     private final GetDeploymentPort getDeploymentPort;
+    private final AiDraftRepository aiDraftRepository;
 
     @Override
     public SiteListResult getSiteList(Long memberId) {
@@ -34,7 +37,7 @@ public class SiteQueryService implements SiteQueryUsecase {
         // 저장한 사이트의 목록
         List<Site> sites = siteRepository.findAllByMemberId(memberId);
         // 구독 플랜에 따라 저장/배포가능한 사이트 수
-        PlanLimit limit = PlanLimit.of(getMemberPlanPort.getPlan(memberId));
+        PlanLimits limit = PlanLimits.of(getMemberPlanPort.getPlan(memberId));
 
         // 사이트 전체 id 목록
         List<Long> siteIds = sites.stream().map(Site::getId).toList();
@@ -68,12 +71,20 @@ public class SiteQueryService implements SiteQueryUsecase {
                 })
                 .toList();
 
+        // 저장하지 않은 완료된 AI 초안
+        // 저장하면 삭제되고 안 건드리면 8일 뒤 삭제
+        List<AiDraftInfo> aiDrafts = aiDraftRepository
+                .findByMemberIdAndStatusOrderByIdDesc(memberId, AiDraftStatus.COMPLETED).stream()
+                .map(draft -> new AiDraftInfo(draft.getId(), draft.getCreatedAt()))
+                .toList();
+
         return new SiteListResult(
                 sites.size(),
                 limit.saveLimit(),
                 publishedIds.size(),
                 limit.publishLimit(),
-                siteInfos
+                siteInfos,
+                aiDrafts
         );
     }
 
