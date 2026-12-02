@@ -36,3 +36,4 @@ public class GetNicknameAdapter implements GetNicknamePort {
                         MemberJpaEntity::getId,
                         m -> m.getStatus() == MemberStatus.WITHDRAWN ? WITHDRAWN_NICKNAME : m.getNickname()));
     }
+}

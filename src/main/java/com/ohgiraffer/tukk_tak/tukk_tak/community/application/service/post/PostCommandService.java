@@ -23,8 +23,8 @@ public class PostCommandService implements PostCommandUsecase {
     @Override
     public Long createPost(CreatePostCommand createPostCommand) {
 
-        // policy로 검증
-        postCreatePolicy.validate(
+        // policy로 검증 - 실제 이미지 형식을 돌려받음
+        String imageContentType = postCreatePolicy.validate(
                 createPostCommand.title(),
                 createPostCommand.content(),
                 createPostCommand.tags(),
@@ -32,7 +32,7 @@ public class PostCommandService implements PostCommandUsecase {
         );
 
         // s3에 올리고
-        String imageKey = s3FileStorage.upload(createPostCommand.image(), "community");
+        String imageKey = s3FileStorage.upload(createPostCommand.image(), "community", imageContentType);
 
         Long postId;
         try {

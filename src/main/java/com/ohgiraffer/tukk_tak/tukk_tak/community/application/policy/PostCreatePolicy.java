@@ -26,11 +26,12 @@ public class PostCreatePolicy {
     private static final long IMAGE_MAX_BYTES = 5L * 1024 * 1024;
     private static final Pattern TAG_PATTERN = Pattern.compile("^[가-힣a-zA-Z0-9]+$");
 
-    public void validate(String title, String content, List<String> tags, MultipartFile image) {
+    public String validate(String title, String content, List<String> tags, MultipartFile image) {
         validateTitle(title);
-        validateImage(image);
+        String imageContentType = validateImage(image);
         validateContent(content);
         validateTags(tags);
+        return imageContentType;
     }
 
     // 제목 검증
@@ -70,28 +71,33 @@ public class PostCreatePolicy {
     }
 
     // 이미지 검증 - 제출여부/용량/확장자 검증
-    private void validateImage(MultipartFile image) {
+    private String validateImage(MultipartFile image) {
         if (image == null || image.isEmpty()) {
             throw new MissingImageException("대표사진을 1장 올려주세요.");
         }
         if (image.getSize() > IMAGE_MAX_BYTES) {
             throw new InvalidImageException("사진은 최대 5MB까지 올릴 수 있어요.");
         }
-        if (!hasValidSignature(image)) {
+        String contentType = detectContentType(image);
+        if (contentType == null) {
             throw new InvalidImageException("JPG, PNG 사진만 올릴 수 있어요.");
         }
+        return contentType;
     }
 
     // 실제 파일의 바이트로 확인한 확장자랑 제목 뒤에 붙은 확장자가 일치하는지 확인
     // -> 왜냐면 확장자는 이름만 바꾸면 속이기 가능
-    private boolean hasValidSignature(MultipartFile image) {
+    // 일치하면 해당 Content-Type, 아니면 null
+    private String detectContentType(MultipartFile image) {
         byte[] header = readHeader(image);
         return switch (extensionOf(image.getOriginalFilename())) {
             case "png" -> header.length >= 4
-                    && (header[0] & 0xFF) == 0x89 && header[1] == 'P' && header[2] == 'N' && header[3] == 'G';
+                    && (header[0] & 0xFF) == 0x89 && header[1] == 'P' && header[2] == 'N' && header[3] == 'G'
+                    ? "image/png" : null;
             case "jpg", "jpeg" -> header.length >= 3
-                    && (header[0] & 0xFF) == 0xFF && (header[1] & 0xFF) == 0xD8 && (header[2] & 0xFF) == 0xFF;
-            default -> false;
+                    && (header[0] & 0xFF) == 0xFF && (header[1] & 0xFF) == 0xD8 && (header[2] & 0xFF) == 0xFF
+                    ? "image/jpeg" : null;
+            default -> null;
         };
     }
 
