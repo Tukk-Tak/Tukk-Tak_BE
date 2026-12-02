@@ -7,10 +7,17 @@ import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.DynamicUpdate;
 
 import java.time.LocalDateTime;
 
 @Entity
+@DynamicUpdate
+/* 알림 읽음 처리랑 알림 내용 변경이 겹치게 된 경우
+*  알림 읽음 처리는 하는 도중에 내용이 변경이 되면
+*  읽음 처리가 update를 하면서 알림 메시지 변경 전 거로 돌려버림
+*  -> JPA는 기본적으로 하나만 바꿔도 모든 컬럼을 UPDATE 하기 때뭉님
+*  그래서 DynamicUpdate느 딱 그 한 칼럼만 바꿔서 메시지가 중간에 바뀌어도 유지되게 함 */
 @Getter
 @Table(name = "notification")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)

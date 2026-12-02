@@ -113,6 +113,11 @@ public class PostRepositoryAdapter implements PostRepository {
         springDataPostRepository.softDeleteAllByMemberId(memberId, deletedAt);
     }
 
+    @Override
+    public int softDeleteAllByMemberIds(List<Long> memberIds, LocalDateTime deletedAt) {
+        return springDataPostRepository.softDeleteAllByMemberIds(memberIds, deletedAt);
+    }
+
     // CloudFront 도메인을 붙여 URL로
     private String toImageUrl(String key) {
         return (key == null || key.isBlank()) ? null : cloudFrontDomain + "/" + key;

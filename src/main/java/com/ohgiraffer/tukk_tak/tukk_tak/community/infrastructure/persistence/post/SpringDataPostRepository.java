@@ -127,6 +127,12 @@ public interface SpringDataPostRepository  extends JpaRepository<PostJpaEntity, 
     @Query("UPDATE PostJpaEntity p SET p.deleted = true, p.deletedAt = :deletedAt WHERE p.memberId = :memberId AND p.deleted = false")
     void softDeleteAllByMemberId(@Param("memberId") Long memberId, @Param("deletedAt") LocalDateTime deletedAt);
 
+    // 탈퇴 회원들의 남아 있는 글 일괄 소프트 삭제 (리스너에서 실패한 것 복구용)
+    @Transactional
+    @Modifying
+    @Query("UPDATE PostJpaEntity p SET p.deleted = true, p.deletedAt = :deletedAt WHERE p.memberId IN :memberIds AND p.deleted = false")
+    int softDeleteAllByMemberIds(@Param("memberIds") List<Long> memberIds, @Param("deletedAt") LocalDateTime deletedAt);
+
     interface PostInfoProjection {
         Long getId();
         Long getMemberId();
