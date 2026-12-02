@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 /*
@@ -73,4 +74,24 @@ public interface SubscriptionJpaRepository extends JpaRepository<SubscriptionJpa
                                               @Param("status") SubscriptionStatus status,
                                               @Param("today") LocalDate today);
 
+    // ACTIVE인 구독만 한 번의 UPDATE로 취소 상태로 바꾼다 (영향받은 행이 0이면 이미 취소됐거나 만료됨)
+    // 취소된 구독은 모든 조회(status = ACTIVE 조건)에서 자동으로 빠진다
+    @Modifying(clearAutomatically = true)
+    @Query("update SubscriptionJpaEntity s set s.status = :canceled, s.canceledAt = :canceledAt "
+            + "where s.id = :id and s.status = :active")
+    int cancel(@Param("id") Long id, @Param("active") SubscriptionStatus active,
+               @Param("canceled") SubscriptionStatus canceled, @Param("canceledAt") LocalDateTime canceledAt);
+
+    // 만료일이 지났는데 ACTIVE로 남아 있는 구독의 회원 목록
+    @Query("select distinct s.memberId from SubscriptionJpaEntity s "
+            + "where s.status = :active and s.endDate < :today")
+    List<Long> findMemberIdsWithExpired(@Param("active") SubscriptionStatus active,
+                                        @Param("today") LocalDate today);
+
+    // 한 번의 UPDATE로 만료 처리 (영향받은 행 수를 돌려준다)
+    @Modifying(clearAutomatically = true)
+    @Query("update SubscriptionJpaEntity s set s.status = :expired "
+            + "where s.memberId = :memberId and s.status = :active and s.endDate < :today")
+    int markExpired(@Param("memberId") Long memberId, @Param("active") SubscriptionStatus active,
+                    @Param("expired") SubscriptionStatus expired, @Param("today") LocalDate today);
 }

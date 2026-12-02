@@ -5,6 +5,7 @@ import com.ohgiraffer.tukk_tak.tukk_tak.payment.application.result.PgApproval;
 import com.ohgiraffer.tukk_tak.tukk_tak.payment.domain.model.Payment;
 import com.ohgiraffer.tukk_tak.tukk_tak.payment.domain.model.PendingPayment;
 import com.ohgiraffer.tukk_tak.tukk_tak.payment.domain.repository.PaymentRepository;
+import com.ohgiraffer.tukk_tak.tukk_tak.subscription.application.policy.SubscriptionPeriodPolicy;
 import com.ohgiraffer.tukk_tak.tukk_tak.subscription.domain.model.PlanName;
 import com.ohgiraffer.tukk_tak.tukk_tak.subscription.domain.model.Subscription;
 import com.ohgiraffer.tukk_tak.tukk_tak.subscription.domain.repository.SubscriptionRepository;
@@ -33,20 +34,16 @@ public class PaymentRegistrar {
 
     private final SubscriptionRepository subscriptionRepository;
     private final PaymentRepository paymentRepository;
+    private final SubscriptionPeriodPolicy periodPolicy;
 
     @Transactional
     public ConfirmPaymentResult register(Long memberId, PendingPayment pending, PgApproval approval) {
         // 1. 시작일을 다시 계산한다 (준비 이후에 구독 상태가 바뀌었을 수 있어서 이 시점 기준으로 확정한다)
         LocalDate today = LocalDate.now(SEOUL);
-        List<PlanName> samePlanOrHigher = Arrays.stream(PlanName.values())
-                .filter(plan -> plan.compareTo(pending.planName()) >= 0)
-                .toList();
-        LocalDate startDate = subscriptionRepository.findLatestEndDate(memberId, samePlanOrHigher, today)
-                .map(latestEnd -> latestEnd.plusDays(1))
-                .orElse(today);
+        LocalDate startDate = periodPolicy.resolveStartDate(memberId, pending.planName());
 
         // 2. 종료일을 계산한다 (시작일 + N개월 - 1일, 종료일 당일까지 이용)
-        LocalDate endDate = startDate.plusMonths(pending.months()).minusDays(1);
+        LocalDate endDate = periodPolicy.resolveEndDate(startDate, pending.months());
 
         // 3. 낮은 플랜의 남은 기간을 새 이용 기간만큼 뒤로 민다 (환불이 없어서 낮은 플랜의 남은 기간이 사라지지 않게 보존한다)
         List<PlanName> lowerPlans = Arrays.stream(PlanName.values())
