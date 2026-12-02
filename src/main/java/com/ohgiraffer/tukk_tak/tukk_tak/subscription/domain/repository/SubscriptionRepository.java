@@ -45,4 +45,7 @@ public interface SubscriptionRepository {
     // 만료일이 지난 ACTIVE 구독을 EXPIRED로 바꾼다 (몇 번 실행해도 결과가 같다)
     int markExpired(Long memberId, LocalDate today);
 
+    // 지정한 날짜에 끝나는 ACTIVE 유료(FREE 제외) 구독들 (만료 임박 알림용)
+    List<Subscription> findPaidEndingOn(LocalDate endDate);
+
 }
