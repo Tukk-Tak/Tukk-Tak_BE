@@ -34,6 +34,8 @@ public interface PostRepository {
 
     void minusCommentCount(Long postId);
 
+    void softDeleteAllByMemberId(Long memberId, LocalDateTime deletedAt);
+
     record PostInfo(
             Long id,  Long memberId, String title, String imageUrl,
             List<String> tags, int likeCount, int commentCount

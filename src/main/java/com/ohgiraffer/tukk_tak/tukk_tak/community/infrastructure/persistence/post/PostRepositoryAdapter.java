@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.*;
 
 @Repository
@@ -105,6 +106,11 @@ public class PostRepositoryAdapter implements PostRepository {
     @Override
     public void minusCommentCount(Long postId) {
         springDataPostRepository.minusCommentCount(postId);
+    }
+
+    @Override
+    public void softDeleteAllByMemberId(Long memberId, LocalDateTime deletedAt) {
+        springDataPostRepository.softDeleteAllByMemberId(memberId, deletedAt);
     }
 
     // CloudFront 도메인을 붙여 URL로
