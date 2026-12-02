@@ -10,4 +10,6 @@ public interface LikeRepository {
     void save(Like like);
 
     boolean findLiked(Long memberId, Long postId);
+
+    long countOtherLikers(Long postId, Long actorId, Long receiverId);
 }

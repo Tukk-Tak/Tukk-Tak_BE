@@ -23,13 +23,15 @@ public class LikeCommandService implements LikeCommandUsecase{
     @Override
     public boolean like(Long postId, Long memberId) {
 
-         Post post = postRepository.findById(postId)
+        // 없거나 삭제된 글에는 좋아요 불가
+        Post post = postRepository.findById(postId)
+                .filter(p -> !p.isDeleted())
                 .orElseThrow(() -> new PostNotFoundException("게시글을 찾을 수 없어요."));
 
         if (likeRepository.exists(postId, memberId)) {
             if (likeRepository.delete(postId, memberId) == 1) {
                 postRepository.minusLikeCount(postId);
-            return false;
+                return false;
             }
         }
 
