@@ -1,4 +1,4 @@
-package com.ohgiraffer.tukk_tak.tukk_tak.subscription.infrastructure.adapter.scheduler;
+package com.ohgiraffer.tukk_tak.tukk_tak.subscription.infrastructure.scheduler;
 
 import com.ohgiraffer.tukk_tak.tukk_tak.subscription.application.service.SubscriptionExpirer;
 import com.ohgiraffer.tukk_tak.tukk_tak.subscription.domain.repository.SubscriptionRepository;
