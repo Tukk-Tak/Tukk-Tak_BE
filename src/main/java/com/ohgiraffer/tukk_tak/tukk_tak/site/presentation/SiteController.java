@@ -2,9 +2,13 @@ package com.ohgiraffer.tukk_tak.tukk_tak.site.presentation;
 
 import com.ohgiraffer.tukk_tak.tukk_tak.global.response.ApiResponse;
 import com.ohgiraffer.tukk_tak.tukk_tak.global.security.user.CustomUserPrincipal;
+import com.ohgiraffer.tukk_tak.tukk_tak.site.application.command.CreateAiDraftCommand;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.application.command.SaveSiteCommand;
-import com.ohgiraffer.tukk_tak.tukk_tak.site.application.usecase.SiteCommandUsecase;
-import com.ohgiraffer.tukk_tak.tukk_tak.site.application.usecase.SiteQueryUsecase;
+import com.ohgiraffer.tukk_tak.tukk_tak.site.application.usecase.draft.AiDraftCommandUsecase;
+import com.ohgiraffer.tukk_tak.tukk_tak.site.application.usecase.draft.AiDraftQueryUsecase;
+import com.ohgiraffer.tukk_tak.tukk_tak.site.application.usecase.site.SiteCommandUsecase;
+import com.ohgiraffer.tukk_tak.tukk_tak.site.application.usecase.site.SiteQueryUsecase;
+import com.ohgiraffer.tukk_tak.tukk_tak.site.presentation.request.CreateAiDraftRequest;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.presentation.request.SaveSiteRequest;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.presentation.response.*;
 import jakarta.validation.Valid;
@@ -25,8 +29,10 @@ public class SiteController {
 
     private final SiteCommandUsecase siteCommandUsecase;
     private final SiteQueryUsecase siteQueryUsecase;
+    private final AiDraftCommandUsecase aiDraftCommandUsecase;
+    private final AiDraftQueryUsecase aiDraftQueryUsecase;
 
-    @PutMapping("/save")
+    @PutMapping("/save") // 저장/수정
     public ResponseEntity<ApiResponse<SaveSiteResponse>> saveSite(
             @AuthenticationPrincipal CustomUserPrincipal customUserPrincipal,
             @RequestBody @Valid SaveSiteRequest request
@@ -34,7 +40,7 @@ public class SiteController {
 
         SaveSiteResponse result =SaveSiteResponse.from(
                 siteCommandUsecase.saveSite(
-                        new SaveSiteCommand(customUserPrincipal.getId(), request.siteId(),
+                        new SaveSiteCommand(customUserPrincipal.getId(), request.siteId(),request.aiDraftId(),
                                         request.title(),request.theme(),request.rows())));
 
         return ResponseEntity.status(HttpStatus.OK)
@@ -45,7 +51,7 @@ public class SiteController {
                 ));
     }
 
-    @DeleteMapping("/{siteId}")
+    @DeleteMapping("/{siteId}") // 삭제
     public ResponseEntity<ApiResponse<Void>> deleteSite(
             @AuthenticationPrincipal CustomUserPrincipal customUserPrincipal,
             @PathVariable Long siteId
@@ -59,7 +65,7 @@ public class SiteController {
                 ));
     }
 
-    @GetMapping("/list")
+    @GetMapping("/list") // 사이트 목록
     public ResponseEntity<ApiResponse<GetSiteList>> getSites(
             @AuthenticationPrincipal CustomUserPrincipal customUserPrincipal
     ) {
@@ -74,11 +80,12 @@ public class SiteController {
                 ));
     }
 
+    // 이미지 업로드
     @PostMapping(value = "/image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ApiResponse<UploadSiteImage>> uploadImage(
             @AuthenticationPrincipal CustomUserPrincipal customUserPrincipal,
             @RequestPart("image") MultipartFile image
-    ){
+    ) {
         UploadSiteImage result = UploadSiteImage.from(
                 siteCommandUsecase.uploadImage(customUserPrincipal.getId(), image));
 
@@ -90,7 +97,7 @@ public class SiteController {
                 ));
     }
 
-    @GetMapping("/{siteId}")
+    @GetMapping("/{siteId}") // 사이트 상세 조회
     public ResponseEntity<ApiResponse<GetSiteDetail>> getSite(
             @AuthenticationPrincipal CustomUserPrincipal customUserPrincipal,
             @PathVariable Long siteId
@@ -103,6 +110,56 @@ public class SiteController {
                         SiteResponseCode.GET_SUCCESS,
                         SiteResponseMessage.GET_SUCCESS,
                         result
+                ));
+    }
+
+    @PostMapping("/ai/generate")
+    public ResponseEntity<ApiResponse<CreateAiDraftResponse>> createAiDraft(
+            @AuthenticationPrincipal CustomUserPrincipal customUserPrincipal,
+            @RequestBody @Valid CreateAiDraftRequest request
+    ) {
+        CreateAiDraftResponse response = CreateAiDraftResponse.from(
+                aiDraftCommandUsecase.createAiDraft(new CreateAiDraftCommand(
+                        customUserPrincipal.getId(),
+                        request.storeName(),
+                        request.industry(),
+                        request.industryCustom(),
+                        request.location(),
+                        request.moodKeywords(),
+                        request.colors(),
+                        request.moodDescription(),
+                        request.menuCount(),
+                        request.photoCount(),
+                        request.footerItems(),
+                        request.businessHours(),
+                        request.businessPhone(),
+                        request.address(),
+                        request.highlights(),
+                        request.customHighlights()
+                ))
+        );
+
+        return ResponseEntity.status(HttpStatus.ACCEPTED)
+                .body(ApiResponse.accepted(
+                        SiteResponseCode.AI_DRAFT_CREATE_SUCCESS,
+                        SiteResponseMessage.AI_DRAFT_CREATE_SUCCESS,
+                        response
+                ));
+    }
+
+    @GetMapping("/ai/{draftId}") // AI 초안 결과 조회
+    public ResponseEntity<ApiResponse<GetAiDraftResponse>> getAiDraft(
+            @AuthenticationPrincipal CustomUserPrincipal customUserPrincipal,
+            @PathVariable Long draftId
+    ) {
+        GetAiDraftResponse response = GetAiDraftResponse.from(
+                aiDraftQueryUsecase.getAiDraft(draftId, customUserPrincipal.getId()));
+
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(ApiResponse.success(
+                        SiteResponseCode.GET_SUCCESS,
+                        SiteResponseMessage.GET_SUCCESS,
+                        response
                 ));
     }
 }

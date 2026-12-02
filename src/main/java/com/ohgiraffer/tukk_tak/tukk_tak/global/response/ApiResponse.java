@@ -25,4 +25,9 @@ public record ApiResponse<T>(
     public static ApiResponse<Void> success(String code, String message) {
         return new ApiResponse<>(LocalDateTime.now(), 200, code, message, null);
     }
+
+    // 요청은 받았지만 처리는 비동기로 이어지는 경우
+    public static <T> ApiResponse<T> accepted(String code, String message, T data) {
+        return new ApiResponse<>(LocalDateTime.now(), 202, code, message, data);
+    }
 }

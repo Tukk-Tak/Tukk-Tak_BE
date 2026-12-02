@@ -10,11 +10,15 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 
 @Slf4j
 @Component
 @RequiredArgsConstructor
 public class GetMemberPlanAdapter implements GetMemberPlanPort {
+
+    // 서버 시간대와 상관없이 한국 날짜 기준으로 구독 기간을 판단한다
+    private static final ZoneId SEOUL = ZoneId.of("Asia/Seoul");
 
     private final SubscriptionJpaRepository subscriptionJpaRepository;
 

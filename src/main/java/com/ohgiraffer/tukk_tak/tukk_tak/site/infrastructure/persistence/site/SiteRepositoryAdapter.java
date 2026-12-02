@@ -1,4 +1,4 @@
-package com.ohgiraffer.tukk_tak.tukk_tak.site.infrastructure.persistence;
+package com.ohgiraffer.tukk_tak.tukk_tak.site.infrastructure.persistence.site;
 
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.model.Site;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.repository.SiteRepository;

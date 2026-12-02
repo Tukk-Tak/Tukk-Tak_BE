@@ -10,6 +10,7 @@ import com.ohgiraffer.tukk_tak.tukk_tak.payment.domain.exception.PaymentExceptio
 import com.ohgiraffer.tukk_tak.tukk_tak.payment.domain.model.PaymentMethod;
 import com.ohgiraffer.tukk_tak.tukk_tak.payment.domain.model.PendingPayment;
 import com.ohgiraffer.tukk_tak.tukk_tak.subscription.application.policy.PlanPrice;
+import com.ohgiraffer.tukk_tak.tukk_tak.subscription.application.policy.SubscriptionPeriodPolicy;
 import com.ohgiraffer.tukk_tak.tukk_tak.subscription.domain.model.PlanName;
 import com.ohgiraffer.tukk_tak.tukk_tak.subscription.domain.repository.SubscriptionRepository;
 import lombok.RequiredArgsConstructor;
@@ -44,6 +45,7 @@ public class PaymentCommandService implements PaymentCommandUsecase {
     private final SubscriptionRepository subscriptionRepository;
     private final PaymentGatewayPort paymentGatewayPort;
     private final PendingPaymentPort pendingPaymentPort;
+    private final SubscriptionPeriodPolicy periodPolicy;
 
     // 한 번에 살 수 있는 최대 개월 수 (제한은 없지만 터무니없는 값은 막는 안전장치)
     @Value("${payment.max-months:24}") private int maxMonths;
@@ -74,8 +76,8 @@ public class PaymentCommandService implements PaymentCommandUsecase {
         int amount = Math.multiplyExact(PlanPrice.of(planName).monthlyPrice(), command.months());
 
         // 4. 예상 기간: 같거나 높은 플랜의 가장 늦은 만료일 다음 날부터 (없으면 오늘부터)
-        LocalDate startDate = resolveStartDate(command.memberId(), planName);
-        LocalDate endDate = startDate.plusMonths(command.months()).minusDays(1);
+        LocalDate startDate = periodPolicy.resolveStartDate(command.memberId(), planName);
+        LocalDate endDate = periodPolicy.resolveEndDate(startDate, command.months());
 
         // 5. 주문번호와 상품명 생성 (주문번호는 payment.order_id UNIQUE라 겹치지 않게 UUID를 쓴다)
         String orderId = ORDER_ID_PREFIX + UUID.randomUUID().toString().replace("-", "");

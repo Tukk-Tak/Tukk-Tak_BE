@@ -1,0 +1,1 @@
+CREATE INDEX idx_subscription_status_end_date ON subscription (status, end_date);

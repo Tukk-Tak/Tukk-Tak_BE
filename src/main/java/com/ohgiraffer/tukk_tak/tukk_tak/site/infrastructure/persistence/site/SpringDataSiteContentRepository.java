@@ -1,4 +1,4 @@
-package com.ohgiraffer.tukk_tak.tukk_tak.site.infrastructure.persistence;
+package com.ohgiraffer.tukk_tak.tukk_tak.site.infrastructure.persistence.site;
 
 import org.springframework.data.mongodb.repository.Query;
 import org.springframework.data.mongodb.repository.MongoRepository;

@@ -1,7 +1,7 @@
 package com.ohgiraffer.tukk_tak.tukk_tak.site.presentation.response;
 
 import com.ohgiraffer.tukk_tak.tukk_tak.deployment.domain.model.DeploymentStatus;
-import com.ohgiraffer.tukk_tak.tukk_tak.site.application.usecase.SiteQueryUsecase;
+import com.ohgiraffer.tukk_tak.tukk_tak.site.application.usecase.site.SiteQueryUsecase;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.model.SiteStatus;
 
 import java.time.LocalDateTime;
@@ -13,7 +13,8 @@ public record GetSiteList(
         int savedLimit,
         int publishedCount,
         int publishedLimit,
-        List<SiteInfo> sites
+        List<SiteInfo> sites,
+        List<AiDraftInfo> aiDrafts
 ) {
     public record SiteInfo(
             Long siteId,
@@ -26,6 +27,11 @@ public record GetSiteList(
             String url,
             LocalDateTime deployedAt
             ) {}
+
+    public record AiDraftInfo(
+            Long draftId,
+            LocalDateTime createdAt
+    ) {}
 
     public static GetSiteList from(SiteQueryUsecase.SiteListResult result) {
         List<SiteInfo> sites = result.sites().stream()
@@ -42,12 +48,17 @@ public record GetSiteList(
                 ))
                 .toList();
 
+        List<AiDraftInfo> aiDrafts = result.aiDrafts().stream()
+                .map(draft -> new AiDraftInfo(draft.draftId(), draft.createdAt()))
+                .toList();
+
         return new GetSiteList(
                 result.savedCount(),
                 result.savedLimit(),
                 result.publishedCount(),
                 result.publishedLimit(),
-                sites
+                sites,
+                aiDrafts
         );
     }
 }

@@ -60,7 +60,15 @@ public class SubscriptionRepositoryAdapter implements SubscriptionRepository {
     @Override
     @Transactional
     public void pauseLowerPlans(Long memberId, List<PlanName> lowerPlans, LocalDate fromDate, int days) {
-        jpaRepository.pauseLowerPlans(memberId, lowerPlans.stream().map(Enum::name).toList(), fromDate, days);
+        // FREE는 만료일이 9999-12-31이라 날짜를 더하면 범위를 넘는다
+        List<String> names = lowerPlans.stream()
+                .filter(plan -> plan != PlanName.FREE)
+                .map(Enum::name)
+                .toList();
+        if (names.isEmpty() || days <= 0) {
+            return;
+        }
+        jpaRepository.pauseLowerPlans(memberId, names, fromDate, days);
     }
 
     @Override
@@ -75,6 +83,17 @@ public class SubscriptionRepositoryAdapter implements SubscriptionRepository {
     public boolean cancel(Long subscriptionId, LocalDateTime canceledAt) {
         return jpaRepository.cancel(subscriptionId, SubscriptionStatus.ACTIVE, SubscriptionStatus.CANCELED,
                 canceledAt) > 0;
+    }
+
+    @Override
+    public List<Long> findMemberIdsWithExpired(LocalDate today) {
+        return jpaRepository.findMemberIdsWithExpired(SubscriptionStatus.ACTIVE, today);
+    }
+
+    @Override
+    @Transactional
+    public int markExpired(Long memberId, LocalDate today) {
+        return jpaRepository.markExpired(memberId, SubscriptionStatus.ACTIVE, SubscriptionStatus.EXPIRED, today);
     }
 
 }

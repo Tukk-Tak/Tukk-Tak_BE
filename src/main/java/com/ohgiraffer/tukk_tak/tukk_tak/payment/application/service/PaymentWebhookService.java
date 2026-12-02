@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.Objects;
 import java.util.Optional;
 
 /*
@@ -31,6 +32,7 @@ public class PaymentWebhookService implements PaymentWebhookUsecase {
     private static final String EVENT_PAYMENT_STATUS_CHANGED = "PAYMENT_STATUS_CHANGED";
     private static final String STATUS_DONE = "DONE";
     private static final String STATUS_CANCELED = "CANCELED";
+    private static final String STATUS_ABORTED = "ABORTED";
 
     // 서버 시간대와 상관없이 한국 시간 기준으로 취소 시각을 남긴다
     private static final ZoneId SEOUL = ZoneId.of("Asia/Seoul");
@@ -59,6 +61,11 @@ public class PaymentWebhookService implements PaymentWebhookUsecase {
         return switch (info.status()) {
             case STATUS_CANCELED -> handleCanceled(info);
             case STATUS_DONE -> handleDone(info);
+            case STATUS_ABORTED -> {
+                // 승인 실패 상태라 결제를 저장하지 않는다 (확인용으로 남긴다)
+                log.warn("[PAYMENT-WEBHOOK-ABORTED] 승인 실패 상태 | orderId={}, status={}", info.orderId(), info.status());
+                yield PaymentWebhookResult.IGNORED;
+            }
             default -> PaymentWebhookResult.IGNORED;
         };
     }
@@ -67,14 +74,21 @@ public class PaymentWebhookService implements PaymentWebhookUsecase {
     private PaymentWebhookResult handleCanceled(PgPaymentInfo info) {
         Optional<Payment> found = paymentRepository.findByOrderId(info.orderId());
 
-        // 우리 DB의 토스 결제가 아니거나 결제키가 다르면 건드리지 않는다
-        if (found.isEmpty() || found.get().getMethod() != PaymentMethod.TOSS
-                || !found.get().getPgPaymentKey().equals(info.paymentKey())) {
-            log.warn("[PAYMENT-WEBHOOK-NOT-OURS] 취소 알림이지만 일치하는 결제 없음 | orderId={}", info.orderId());
+        // 기록이 없는 주문: 승인 뒤 DB 반영 실패로 우리가 보상 취소한 건도 이 알림으로 온다
+        // 처리할 결제가 없고, 재시도를 요청하면 끝없이 다시 오므로 무시한다
+        if (found.isEmpty()) {
+            log.warn("[PAYMENT-WEBHOOK-CANCEL-NO-RECORD] 취소 알림이지만 우리 DB에 결제 없음 | orderId={}", info.orderId());
             return PaymentWebhookResult.IGNORED;
         }
 
         Payment payment = found.get();
+        // 결제수단이나 결제키가 다르면 다른 결제를 건드릴 수 있어서 처리하지 않고 ERROR로 남긴다
+        if (payment.getMethod() != PaymentMethod.TOSS
+                || !Objects.equals(payment.getPgPaymentKey(), info.paymentKey())) {
+            log.error("[PAYMENT-WEBHOOK-MISMATCH] 결제수단 또는 결제키 불일치 | orderId={}", info.orderId());
+            return PaymentWebhookResult.IGNORED;
+        }
+
         boolean canceled = paymentCancelRegistrar.cancel(payment, LocalDateTime.now(SEOUL));
         if (!canceled) {
             return PaymentWebhookResult.IGNORED;    // 이미 취소 반영됨 (재전송)
