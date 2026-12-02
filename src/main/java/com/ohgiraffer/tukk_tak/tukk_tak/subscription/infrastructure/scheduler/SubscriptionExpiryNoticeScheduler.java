@@ -12,9 +12,8 @@ import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.util.Arrays;
+
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 /*
@@ -57,7 +56,7 @@ public class SubscriptionExpiryNoticeScheduler {
             Long memberId = entry.getKey();
             PlanName plan = entry.getValue();
             try {
-                if (isLastDay(memberId, plan, targetDate, today)) {
+                if (losesPlanAfter(memberId, plan, targetDate)) {
                     subscriptionExpiryNotifier.notifyExpireSoon(memberId, plan, targetDate);
                     sent++;
                 }
@@ -70,14 +69,12 @@ public class SubscriptionExpiryNoticeScheduler {
                 targetDate, highestByMember.size(), sent, failed);
     }
 
-    // 같거나 높은 플랜 중 이 날이 이용 마지막 날일 때만 true (이어지는 예약 구독이 있으면 false)
-    private boolean isLastDay(Long memberId, PlanName plan, LocalDate targetDate, LocalDate today) {
-        List<PlanName> sameOrHigher = Arrays.stream(PlanName.values())
-                .filter(p -> p.compareTo(plan) >= 0)
-                .toList();
-        return subscriptionRepository.findLatestEndDate(memberId, sameOrHigher, today)
-                .map(targetDate::equals)
-                .orElse(false);
+    // 만료일 다음 날에 같거나 높은 플랜의 ACTIVE 구독이 이어지지 않으면 true (한도가 실제로 줄어드는 경우)
+    // 다음 날 기준으로 보므로 취소된 구독이나 날짜 공백도 정확히 반영된다
+    private boolean losesPlanAfter(Long memberId, PlanName plan, LocalDate targetDate) {
+        LocalDate nextDay = targetDate.plusDays(1);
+        return subscriptionRepository.findInUse(memberId, nextDay).stream()
+                .noneMatch(s -> s.getPlanName().compareTo(plan) >= 0);
     }
 
 }
