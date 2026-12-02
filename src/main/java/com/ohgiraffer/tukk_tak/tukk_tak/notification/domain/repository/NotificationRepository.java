@@ -20,6 +20,8 @@ public interface NotificationRepository {
 
     boolean existsAnyByIds(List<Long> notificationIds);
 
+    Optional<Notification> findUnreadByTarget(Long memberId, NotificationType type, Long targetId);
+
     record NotificationInfo(
             Long id,
             NotificationType type,

@@ -36,7 +36,7 @@ public class NotificationJpaEntity {
     @Column(name = "is_read", nullable = false)
     private boolean read;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
+    @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
     public static NotificationJpaEntity fromDomain(Notification notification) {

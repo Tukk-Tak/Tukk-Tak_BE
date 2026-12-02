@@ -74,4 +74,9 @@ public class CommentRepositoryAdapter implements CommentRepository {
     public boolean isDeleted(Long commentId, LocalDateTime deletedAt) {
         return springDataCommentRepository.isDeleted(commentId, deletedAt) == 1;
     }
+
+    @Override
+    public long countOtherCommenters(Long postId, Long actorId, Long receiverId) {
+        return springDataCommentRepository.countOtherCommenters(postId, actorId, receiverId);
+    }
 }

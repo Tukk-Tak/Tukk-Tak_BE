@@ -15,9 +15,9 @@ public class Notification {
     private final Long memberId;
     private final NotificationType type;
     private final Long targetId;
-    private final String message;
+    private String message;
     private boolean read;
-    private final LocalDateTime createdAt;
+    private LocalDateTime createdAt;
 
     @Builder
     private Notification(Long id, Long memberId, NotificationType type, Long targetId,
@@ -58,5 +58,11 @@ public class Notification {
             throw new NotificationForbiddenException("본인의 알림만 읽을 수 있어요.");
         }
         this.read = true;
+    }
+
+    // 안 읽은 묶음 알림 갱신
+    public void refresh(String message) {
+        this.message = message;
+        this.createdAt = LocalDateTime.now();
     }
 }
