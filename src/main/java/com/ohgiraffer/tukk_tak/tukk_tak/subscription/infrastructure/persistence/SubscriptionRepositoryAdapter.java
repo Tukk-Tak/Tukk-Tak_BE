@@ -96,4 +96,11 @@ public class SubscriptionRepositoryAdapter implements SubscriptionRepository {
         return jpaRepository.markExpired(memberId, SubscriptionStatus.ACTIVE, SubscriptionStatus.EXPIRED, today);
     }
 
+    @Override
+    public List<Subscription> findPaidEndingOn(LocalDate endDate) {
+        return jpaRepository.findPaidEndingOn(SubscriptionStatus.ACTIVE, PlanName.FREE, endDate).stream()
+                .map(SubscriptionJpaEntity::toDomain)
+                .toList();
+    }
+
 }
