@@ -27,12 +27,17 @@ public class S3FileStorage {
 
     // 업로드하고 S3 key를 반환
     public String upload(MultipartFile file, String directory) {
+        return upload(file, directory, file.getContentType());
+    }
+
+    // 서버에서 검증한 Content-Type으로 업로드
+    public String upload(MultipartFile file, String directory, String contentType) {
         String key = directory + "/" + UUID.randomUUID() + extensionOf(file.getOriginalFilename());
 
         PutObjectRequest request = PutObjectRequest.builder()
                 .bucket(bucket)
                 .key(key)
-                .contentType(file.getContentType())
+                .contentType(contentType)
                 .build();
 
         try (InputStream inputStream = file.getInputStream()) {

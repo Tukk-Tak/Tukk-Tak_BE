@@ -1,5 +1,6 @@
 package com.ohgiraffer.tukk_tak.tukk_tak.notification.infrastructure.persistence;
 
+import com.ohgiraffer.tukk_tak.tukk_tak.global.notification.NotificationType;
 import com.ohgiraffer.tukk_tak.tukk_tak.notification.domain.model.Notification;
 import com.ohgiraffer.tukk_tak.tukk_tak.notification.domain.repository.NotificationRepository;
 import lombok.RequiredArgsConstructor;
@@ -50,5 +51,12 @@ public class NotificationRepositoryAdapter implements NotificationRepository {
     @Override
     public boolean existsAnyByIds(List<Long> notificationIds) {
         return springDataNotificationRepository.existsByIdIn(notificationIds);
+    }
+
+    @Override
+    public Optional<Notification> findUnreadByTarget(Long memberId, NotificationType type, Long targetId) {
+        return springDataNotificationRepository
+                .findFirstByMemberIdAndTypeAndTargetIdAndReadFalseOrderByCreatedAtDescIdDesc(memberId, type, targetId)
+                .map(NotificationJpaEntity::toDomain);
     }
 }

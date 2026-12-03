@@ -24,6 +24,8 @@ public interface CommentRepository {
 
     boolean isDeleted(Long commentId, LocalDateTime deletedAt);
 
+    long countOtherCommenters(Long postId, Long actorId, Long receiverId);
+
     record CommentInfo(
             Long id, Long memberId, String content, LocalDateTime createdAt,
             boolean isPrivate, boolean isDeleted

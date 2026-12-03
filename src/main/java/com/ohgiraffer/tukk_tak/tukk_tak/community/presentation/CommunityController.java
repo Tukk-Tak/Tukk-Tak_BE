@@ -5,6 +5,7 @@ import com.ohgiraffer.tukk_tak.tukk_tak.community.application.command.CreatePost
 import com.ohgiraffer.tukk_tak.tukk_tak.community.application.usecase.bookemark.BookmarkCommandUsecase;
 import com.ohgiraffer.tukk_tak.tukk_tak.community.application.usecase.bookemark.BookmarkQueryUsecase;
 import com.ohgiraffer.tukk_tak.tukk_tak.community.application.usecase.comment.CommentCommandUsecase;
+import com.ohgiraffer.tukk_tak.tukk_tak.community.application.usecase.comment.CommentConnectionUsecase;
 import com.ohgiraffer.tukk_tak.tukk_tak.community.application.usecase.comment.CommentQueryUsecase;
 import com.ohgiraffer.tukk_tak.tukk_tak.community.application.usecase.like.LikeCommandUsecase;
 import com.ohgiraffer.tukk_tak.tukk_tak.community.application.usecase.post.PostCommandUsecase;
@@ -25,6 +26,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.util.List;
 
@@ -41,6 +43,7 @@ public class CommunityController {
     private final BookmarkQueryUsecase bookmarkQueryUsecase;
     private final CommentQueryUsecase commentQueryUsecase;
     private final CommentCommandUsecase commentCommandUsecase;
+    private final CommentConnectionUsecase commentConnectionUsecase;
 
     @GetMapping
     public ResponseEntity<ApiResponse<GetPostList>> getPostList(
@@ -241,5 +244,16 @@ public class CommunityController {
                         CommunityResponseCode.DELETE_SUCCESS,
                         CommunityResponseMessage.DELETE_SUCCESS
                 ));
+    }
+
+    @GetMapping("/comment/{postId}/sse")
+    public ResponseEntity<SseEmitter> commentSseConnection(
+            @PathVariable Long postId
+    ){
+        SseEmitter emitter = commentConnectionUsecase.makeConnection(postId);
+
+        return ResponseEntity.ok()
+                .header("X-Accel-Buffering", "no")
+                .body(emitter);
     }
 }

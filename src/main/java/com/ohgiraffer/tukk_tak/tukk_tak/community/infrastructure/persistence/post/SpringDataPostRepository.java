@@ -4,7 +4,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -118,6 +120,18 @@ public interface SpringDataPostRepository  extends JpaRepository<PostJpaEntity, 
     @Modifying
     @Query("UPDATE PostJpaEntity p SET p.commentCount = p.commentCount - 1 WHERE p.id = :postId AND p.commentCount > 0")
     void minusCommentCount(@Param("postId") Long postId);
+
+    // 회원 탈퇴 시 그 회원의 글 전체 소프트 딜리트
+    @Transactional
+    @Modifying
+    @Query("UPDATE PostJpaEntity p SET p.deleted = true, p.deletedAt = :deletedAt WHERE p.memberId = :memberId AND p.deleted = false")
+    void softDeleteAllByMemberId(@Param("memberId") Long memberId, @Param("deletedAt") LocalDateTime deletedAt);
+
+    // 탈퇴 회원들의 남아 있는 글 일괄 소프트 삭제 (리스너에서 실패한 것 복구용)
+    @Transactional
+    @Modifying
+    @Query("UPDATE PostJpaEntity p SET p.deleted = true, p.deletedAt = :deletedAt WHERE p.memberId IN :memberIds AND p.deleted = false")
+    int softDeleteAllByMemberIds(@Param("memberIds") List<Long> memberIds, @Param("deletedAt") LocalDateTime deletedAt);
 
     interface PostInfoProjection {
         Long getId();

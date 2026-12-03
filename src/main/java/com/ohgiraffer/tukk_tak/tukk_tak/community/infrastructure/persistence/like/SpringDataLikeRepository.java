@@ -12,4 +12,14 @@ public interface SpringDataLikeRepository extends JpaRepository<PostLikeJpaEntit
     @Modifying
     @Query("DELETE FROM PostLikeJpaEntity l WHERE l.postId = :postId AND l.memberId = :memberId")
     int deleteByPostIdAndMemberId(@Param("postId") Long postId, @Param("memberId") Long memberId);
+
+    @Query("""
+            SELECT COUNT(l)
+            FROM PostLikeJpaEntity l
+            WHERE l.postId = :postId
+              AND l.memberId NOT IN (:actorId, :receiverId)
+            """)
+    long countOtherLikers(@Param("postId") Long postId,
+                          @Param("actorId") Long actorId,
+                          @Param("receiverId") Long receiverId);
 }
