@@ -27,9 +27,10 @@ import java.util.List;
  *  Spring Security 설정
  *  - /auth/** 공개 (로그아웃은 로그인 필요), /admin/** 관리자 전용, 나머지는 로그인 필요
  *  - JWT 방식이라 세션과 CSRF를 사용하지 않는다.
- *  - CORS 허용 도메인은 app.cors.allowed-origins 설정을 따른다.
+ *  - CORS 허용 도메인은 app.cors.allowed-origins 설정을 따른다. (기본값: 프론트 로컬 3030, 3000)
+ *  - 출처는 끝에 슬래시 없이 정확한 주소로 적고, 여러 개는 쉼표로 구분한다.
  *  - 비밀번호 암호화는 BCrypt를 사용한다.
- * */
+ */
 
 @Configuration
 @EnableWebSecurity
@@ -41,8 +42,7 @@ public class SecurityConfig {
     private final CustomAccessDeniedHandler accessDeniedHandler;
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    @Value("${app.cors.allowed-origins:http://localhost:3000}")
-    private List<String> allowedOrigins;
+    @Value("${app.cors.allowed-origins:http://localhost:3030,http://localhost:3000}")    private List<String> allowedOrigins;
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
