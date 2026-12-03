@@ -74,6 +74,9 @@ app:
     max-pool-size: 8
     queue-capacity: 100
     thread-name-prefix: async-
+    comment-sse:
+      pool-size: 2
+      queue-capacity: 500
 
   # ===== 로그인 쿠키 (refresh token) =====
   cookie:

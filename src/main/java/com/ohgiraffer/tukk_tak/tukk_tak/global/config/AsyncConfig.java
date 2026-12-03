@@ -28,4 +28,18 @@ public class AsyncConfig {
         executor.setAwaitTerminationSeconds(30);
         return executor;
     }
+
+    // 댓글 SSE 전송 전용 - 오래 걸리는 AI 작업 뒤에 밀리지 않게 분리
+    @Bean(name = "commentSseExecutor")
+    public Executor commentSseExecutor(
+            @Value("${app.async.comment-sse.pool-size}") int poolSize,
+            @Value("${app.async.comment-sse.queue-capacity}") int queueCapacity
+    ) {
+        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+        executor.setCorePoolSize(poolSize);
+        executor.setMaxPoolSize(poolSize);
+        executor.setQueueCapacity(queueCapacity);
+        executor.setThreadNamePrefix("comment-sse-");
+        return executor;
+    }
 }
