@@ -67,6 +67,17 @@ public interface SpringDataCommentRepository extends JpaRepository<CommentJpaEnt
     @Query("UPDATE CommentJpaEntity c SET c.isDeleted = true, c.deletedAt = :deletedAt WHERE c.id = :commentId AND c.isDeleted = false")
     int isDeleted(@Param("commentId") Long commentId, @Param("deletedAt") LocalDateTime deletedAt);
 
+    @Query("""
+        SELECT COUNT(DISTINCT c.memberId)
+        FROM CommentJpaEntity c
+        WHERE c.postId = :postId
+          AND c.isDeleted = false
+          AND c.memberId NOT IN (:actorId, :receiverId)
+        """)
+    long countOtherCommenters(@Param("postId") Long postId,
+                              @Param("actorId") Long actorId,
+                              @Param("receiverId") Long receiverId);
+
     interface CommentInfoProjection {
         Long getId();
         Long getMemberId();

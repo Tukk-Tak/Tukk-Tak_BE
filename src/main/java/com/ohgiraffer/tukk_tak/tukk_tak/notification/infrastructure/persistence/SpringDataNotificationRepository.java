@@ -1,5 +1,6 @@
 package com.ohgiraffer.tukk_tak.tukk_tak.notification.infrastructure.persistence;
 
+import com.ohgiraffer.tukk_tak.tukk_tak.global.notification.NotificationType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -7,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 public interface SpringDataNotificationRepository extends JpaRepository<NotificationJpaEntity, Long> {
     List<NotificationJpaEntity> findByMemberIdOrderByCreatedAtDescIdDesc(Long memberId);
@@ -22,4 +24,7 @@ public interface SpringDataNotificationRepository extends JpaRepository<Notifica
     int deleteByCreatedAtBefore(@Param("threshold") LocalDateTime threshold);
 
     boolean existsByIdIn(List<Long> ids);
+
+    Optional<NotificationJpaEntity> findFirstByMemberIdAndTypeAndTargetIdAndReadFalseOrderByCreatedAtDescIdDesc(
+            Long memberId, NotificationType type, Long targetId);
 }

@@ -74,6 +74,9 @@ app:
     max-pool-size: 8
     queue-capacity: 100
     thread-name-prefix: async-
+    comment-sse:
+      pool-size: 2
+      queue-capacity: 500
 
   # ===== 로그인 쿠키 (refresh token) =====
   cookie:
@@ -82,8 +85,7 @@ app:
 
   # ===== CORS (프론트 도메인) =====
   cors:
-    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}   # 쉼표로 여러 개
-
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3030,http://localhost:3000}   # 쉼표로 여러 개
   # ===== 관리자 계정 (환경변수가 있으면 최초 기동 시 1회 생성) =====
   admin:
     email: ${ADMIN_EMAIL:}

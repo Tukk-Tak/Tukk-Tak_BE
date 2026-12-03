@@ -94,4 +94,11 @@ public interface SubscriptionJpaRepository extends JpaRepository<SubscriptionJpa
             + "where s.memberId = :memberId and s.status = :active and s.endDate < :today")
     int markExpired(@Param("memberId") Long memberId, @Param("active") SubscriptionStatus active,
                     @Param("expired") SubscriptionStatus expired, @Param("today") LocalDate today);
+
+    // 지정한 날짜에 끝나는 유료 구독 (status, end_date 인덱스를 탄다)
+    @Query("select s from SubscriptionJpaEntity s "
+            + "where s.status = :status and s.planName <> :free and s.endDate = :endDate")
+    List<SubscriptionJpaEntity> findPaidEndingOn(@Param("status") SubscriptionStatus status,
+                                                 @Param("free") PlanName free,
+                                                 @Param("endDate") LocalDate endDate);
 }

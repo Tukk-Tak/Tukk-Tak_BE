@@ -5,6 +5,7 @@ import com.ohgiraffer.tukk_tak.tukk_tak.site.application.command.SaveSiteCommand
 import com.ohgiraffer.tukk_tak.tukk_tak.site.application.policy.SaveSitePolicy;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.application.policy.SiteImagePolicy;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.application.port.GetMemberPlanPort;
+import com.ohgiraffer.tukk_tak.tukk_tak.site.application.port.LockMemberPort;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.application.usecase.site.SiteCommandUsecase;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.event.AiDraftDeleteEvent;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.event.SiteDeletedEvent;
@@ -41,6 +42,7 @@ public class SiteCommandService implements SiteCommandUsecase {
     private final SiteImagePolicy siteImagePolicy;
     private final S3FileStorage s3FileStorage;
     private final SiteImageKeyExtractor siteImageKeyExtractor;
+    private final LockMemberPort lockMemberPort;
 
     /**
      * mysql은 JPA에 영향을 받아서 트랜잭셔널로 되돌려지지만
@@ -64,6 +66,10 @@ public class SiteCommandService implements SiteCommandUsecase {
         saveSitePolicy.validateImages(command.memberId(), command.rows());
 
         if (command.siteId() == null) {
+            // 같은 회원의 동시 생성 요청이 같은 저장 수를 읽지 않게 먼저 잠금
+            // 잠금보다 앞에 DB 조회를 넣지 말 것 (REPEATABLE READ라 옛날 저장 수가 읽힘)
+            lockMemberPort.lockMember(command.memberId());
+
             long savedCount = siteRepository.countByMemberId(command.memberId());
             PlanName plan = getMemberPlanPort.getPlan(command.memberId());
             saveSitePolicy.validateSaveLimit(savedCount, plan);

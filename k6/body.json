@@ -1,0 +1,34 @@
+{
+  "siteId": null,
+  "title": "카페 오롯",
+  "theme": {
+    "bg": "#faf6ef",
+    "surface": "#ffffff",
+    "text": "#2b2118",
+    "textMuted": "#7a6a5a",
+    "border": "#e6dccb",
+    "primary": "#8a5a2b",
+    "radius": "12px",
+    "font": "noto-serif"
+  },
+  "rows": [
+    {
+      "sections": [
+        {
+          "type": "header",
+          "variant": "horizontal",
+          "content": { "brandName": "카페 오롯" }
+        }
+      ]
+    },
+    {
+      "sections": [
+        {
+          "type": "footer",
+          "variant": "simple",
+          "content": { "brandName": "카페 오롯" }
+        }
+      ]
+    }
+  ]
+}

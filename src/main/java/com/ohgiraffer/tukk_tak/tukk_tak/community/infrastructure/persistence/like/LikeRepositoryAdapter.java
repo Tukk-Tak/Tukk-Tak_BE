@@ -39,4 +39,9 @@ public class LikeRepositoryAdapter implements LikeRepository {
     public boolean findLiked(Long memberId, Long postId) {
         return springDataLikeRepository.existsByPostIdAndMemberId(postId, memberId);
     }
+
+    @Override
+    public long countOtherLikers(Long postId, Long actorId, Long receiverId) {
+        return springDataLikeRepository.countOtherLikers(postId, actorId, receiverId);
+    }
 }

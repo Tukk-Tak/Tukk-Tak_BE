@@ -1,5 +1,6 @@
 package com.ohgiraffer.tukk_tak.tukk_tak.notification.application.service;
 
+import com.ohgiraffer.tukk_tak.tukk_tak.global.notification.NotificationType;
 import com.ohgiraffer.tukk_tak.tukk_tak.notification.application.usecase.NotificationCommandUsecase;
 import com.ohgiraffer.tukk_tak.tukk_tak.notification.domain.exception.InvalidNotificationException;
 import com.ohgiraffer.tukk_tak.tukk_tak.notification.domain.exception.NotificationForbiddenException;
@@ -12,6 +13,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -24,11 +26,25 @@ public class NotificationCommandService implements NotificationCommandUsecase {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public Notification create(CreateNotificationCommand command) {
 
-        // DB에 알림 내용 저장
-        Notification notification = notificationRepository.save(
-                Notification.create(command.memberId(), command.type(), command.targetId(), command.message()));
+        // 댓글·좋아요는 글별로 묶음
+        // -. 안 읽은 알림이 있으면 새로 만들지 않고 갱신
+        boolean grouped = command.type() == NotificationType.COMMENT
+                || command.type() == NotificationType.LIKE;
 
-        return notification;
+        Optional<Notification> unread = grouped
+                ? notificationRepository.findUnreadByTarget(command.memberId(), command.type(), command.targetId())
+                : Optional.empty();
+
+        Notification notification = unread
+                .map(existing -> {
+                    existing.refresh(command.message());
+                    return existing;
+                })
+                .orElseGet(() -> Notification.create(
+                        command.memberId(), command.type(), command.targetId(), command.message()));
+
+        // id가 있으면 UPDATE 없으면 INSERT
+        return notificationRepository.save(notification);
     }
 
     @Override
