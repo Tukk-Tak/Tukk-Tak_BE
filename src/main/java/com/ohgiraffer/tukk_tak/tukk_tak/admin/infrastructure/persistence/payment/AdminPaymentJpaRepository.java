@@ -30,7 +30,7 @@ public interface AdminPaymentJpaRepository extends JpaRepository<PaymentJpaEntit
                           @Param("from") LocalDateTime from, @Param("to") LocalDateTime to);
 
     // 결제, 구독, 회원을 한 번의 조인으로 읽어 한 줄(AdminPaymentHistory)로 바로 만든다 (N+1 없음)
-    @Query(value = "select new com.ohgiraffer.tukk_tak.tukk_tak.admin.domain.model.AdminPaymentHistory("
+    @Query(value = "select new com.ohgiraffer.tukk_tak.tukk_tak.admin.domain.model.payment.AdminPaymentHistory("
             + "p.orderId, m.id, m.nickname, s.planName, p.amount, p.method, p.status, p.paidAt) "
             + "from PaymentJpaEntity p, SubscriptionJpaEntity s, MemberJpaEntity m "
             + "where p.subscriptionId = s.id and p.memberId = m.id "

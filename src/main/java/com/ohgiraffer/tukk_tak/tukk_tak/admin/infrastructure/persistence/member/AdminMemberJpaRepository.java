@@ -21,7 +21,7 @@ import java.util.List;
 public interface AdminMemberJpaRepository extends JpaRepository<MemberJpaEntity, Long> {
 
     // 해당 권한의 회원을 가입 최신순으로 한 페이지 읽는다 (탈퇴 회원도 포함)
-    @Query(value = "select new com.ohgiraffer.tukk_tak.tukk_tak.admin.infrastructure.persistence.AdminMemberRow("
+    @Query(value = "select new com.ohgiraffer.tukk_tak.tukk_tak.admin.infrastructure.persistence.member.AdminMemberRow("
             + "m.id, m.nickname, m.name, m.email, m.loginType, m.status, m.createdAt) "
             + "from MemberJpaEntity m where m.role = :role "
             + "order by m.createdAt desc, m.id desc",
@@ -29,7 +29,7 @@ public interface AdminMemberJpaRepository extends JpaRepository<MemberJpaEntity,
     Page<AdminMemberRow> findPageByRole(@Param("role") Role role, Pageable pageable);
 
     // 지정한 회원들의 오늘 이용 중인 구독 플랜 (한 회원에 여러 개일 수 있어 높은 플랜은 어댑터가 고른다)
-    @Query("select new com.ohgiraffer.tukk_tak.tukk_tak.admin.infrastructure.persistence.AdminMemberPlanRow("
+    @Query("select new com.ohgiraffer.tukk_tak.tukk_tak.admin.infrastructure.persistence.member.AdminMemberPlanRow("
             + "s.memberId, s.planName) "
             + "from SubscriptionJpaEntity s "
             + "where s.memberId in :memberIds and s.status = :status "
