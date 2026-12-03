@@ -1,5 +1,6 @@
 package com.ohgiraffer.tukk_tak.tukk_tak.global.config;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -8,6 +9,7 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
 import java.util.concurrent.Executor;
 
+@Slf4j
 @Configuration
 @EnableAsync
 public class AsyncConfig {
@@ -40,6 +42,9 @@ public class AsyncConfig {
         executor.setMaxPoolSize(poolSize);
         executor.setQueueCapacity(queueCapacity);
         executor.setThreadNamePrefix("comment-sse-");
+        // 대기열이 가득 차면 신호는 버림 - 댓글은 저장돼 있어 다음 조회 때 반영됨
+        executor.setRejectedExecutionHandler((task, pool) ->
+                log.warn("댓글 SSE 대기열이 가득 차 신호를 버렸어요."));
         return executor;
     }
 }
