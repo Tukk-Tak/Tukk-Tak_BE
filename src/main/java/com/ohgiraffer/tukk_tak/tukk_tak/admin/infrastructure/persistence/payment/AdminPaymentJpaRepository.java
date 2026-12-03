@@ -1,6 +1,6 @@
-package com.ohgiraffer.tukk_tak.tukk_tak.admin.infrastructure.persistence;
+package com.ohgiraffer.tukk_tak.tukk_tak.admin.infrastructure.persistence.payment;
 
-import com.ohgiraffer.tukk_tak.tukk_tak.admin.domain.model.AdminPaymentHistory;
+import com.ohgiraffer.tukk_tak.tukk_tak.admin.domain.model.payment.AdminPaymentHistory;
 import com.ohgiraffer.tukk_tak.tukk_tak.payment.domain.model.PaymentStatus;
 import com.ohgiraffer.tukk_tak.tukk_tak.payment.infrastructure.persistence.PaymentJpaEntity;
 import org.springframework.data.domain.Page;

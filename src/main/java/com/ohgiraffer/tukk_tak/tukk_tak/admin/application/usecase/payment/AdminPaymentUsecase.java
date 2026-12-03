@@ -1,7 +1,7 @@
-package com.ohgiraffer.tukk_tak.tukk_tak.admin.application.usecase;
+package com.ohgiraffer.tukk_tak.tukk_tak.admin.application.usecase.payment;
 
-import com.ohgiraffer.tukk_tak.tukk_tak.admin.application.result.AdminPaymentHistoryResult;
-import com.ohgiraffer.tukk_tak.tukk_tak.admin.application.result.AdminPaymentSummaryResult;
+import com.ohgiraffer.tukk_tak.tukk_tak.admin.application.result.payment.AdminPaymentHistoryResult;
+import com.ohgiraffer.tukk_tak.tukk_tak.admin.application.result.payment.AdminPaymentSummaryResult;
 
 /*
  * comment.

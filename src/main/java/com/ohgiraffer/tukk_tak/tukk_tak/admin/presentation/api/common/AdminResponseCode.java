@@ -11,5 +11,6 @@ public final class AdminResponseCode {
 
     public static final String PAYMENT_SUMMARY_FETCHED = "ADMIN-PAYMENT-SUMMARY-FETCHED";
     public static final String PAYMENT_HISTORY_FETCHED = "ADMIN-PAYMENT-HISTORY-FETCHED";
+    public static final String MEMBER_LIST_FETCHED = "ADMIN-MEMBER-LIST-FETCHED";
 
 }

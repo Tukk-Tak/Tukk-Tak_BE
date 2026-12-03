@@ -1,7 +1,7 @@
-package com.ohgiraffer.tukk_tak.tukk_tak.admin.presentation.api.response;
+package com.ohgiraffer.tukk_tak.tukk_tak.admin.presentation.api.response.payment;
 
-import com.ohgiraffer.tukk_tak.tukk_tak.admin.application.result.AdminPaymentHistoryResult;
-import com.ohgiraffer.tukk_tak.tukk_tak.admin.domain.model.AdminPaymentHistory;
+import com.ohgiraffer.tukk_tak.tukk_tak.admin.application.result.payment.AdminPaymentHistoryResult;
+import com.ohgiraffer.tukk_tak.tukk_tak.admin.domain.model.payment.AdminPaymentHistory;
 import com.ohgiraffer.tukk_tak.tukk_tak.payment.domain.model.PaymentMethod;
 import com.ohgiraffer.tukk_tak.tukk_tak.payment.domain.model.PaymentStatus;
 import com.ohgiraffer.tukk_tak.tukk_tak.subscription.domain.model.PlanName;

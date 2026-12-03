@@ -1,7 +1,7 @@
-package com.ohgiraffer.tukk_tak.tukk_tak.admin.domain.repository;
+package com.ohgiraffer.tukk_tak.tukk_tak.admin.domain.repository.payment;
 
-import com.ohgiraffer.tukk_tak.tukk_tak.admin.domain.model.AdminPaymentHistoryPage;
-import com.ohgiraffer.tukk_tak.tukk_tak.admin.domain.model.AdminPaymentSummary;
+import com.ohgiraffer.tukk_tak.tukk_tak.admin.domain.model.payment.AdminPaymentHistoryPage;
+import com.ohgiraffer.tukk_tak.tukk_tak.admin.domain.model.payment.AdminPaymentSummary;
 
 import java.time.LocalDateTime;
 

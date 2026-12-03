@@ -1,9 +1,9 @@
-package com.ohgiraffer.tukk_tak.tukk_tak.admin.infrastructure.persistence;
+package com.ohgiraffer.tukk_tak.tukk_tak.admin.infrastructure.persistence.payment;
 
-import com.ohgiraffer.tukk_tak.tukk_tak.admin.domain.model.AdminPaymentHistory;
-import com.ohgiraffer.tukk_tak.tukk_tak.admin.domain.model.AdminPaymentHistoryPage;
-import com.ohgiraffer.tukk_tak.tukk_tak.admin.domain.model.AdminPaymentSummary;
-import com.ohgiraffer.tukk_tak.tukk_tak.admin.domain.repository.AdminPaymentRepository;
+import com.ohgiraffer.tukk_tak.tukk_tak.admin.domain.model.payment.AdminPaymentHistory;
+import com.ohgiraffer.tukk_tak.tukk_tak.admin.domain.model.payment.AdminPaymentHistoryPage;
+import com.ohgiraffer.tukk_tak.tukk_tak.admin.domain.model.payment.AdminPaymentSummary;
+import com.ohgiraffer.tukk_tak.tukk_tak.admin.domain.repository.payment.AdminPaymentRepository;
 import com.ohgiraffer.tukk_tak.tukk_tak.payment.domain.model.PaymentStatus;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;

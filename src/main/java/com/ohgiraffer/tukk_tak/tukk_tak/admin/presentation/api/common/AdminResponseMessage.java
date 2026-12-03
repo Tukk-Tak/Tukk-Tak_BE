@@ -11,5 +11,6 @@ public final class AdminResponseMessage {
 
     public static final String PAYMENT_SUMMARY_FETCHED = "결제 매출 요약을 조회했어요.";
     public static final String PAYMENT_HISTORY_FETCHED = "결제 내역을 조회했어요.";
+    public static final String MEMBER_LIST_FETCHED = "회원 목록을 조회했어요.";
 
 }

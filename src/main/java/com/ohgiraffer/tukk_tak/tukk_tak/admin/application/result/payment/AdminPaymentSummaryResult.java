@@ -1,4 +1,4 @@
-package com.ohgiraffer.tukk_tak.tukk_tak.admin.application.result;
+package com.ohgiraffer.tukk_tak.tukk_tak.admin.application.result.payment;
 
 import java.time.YearMonth;
 

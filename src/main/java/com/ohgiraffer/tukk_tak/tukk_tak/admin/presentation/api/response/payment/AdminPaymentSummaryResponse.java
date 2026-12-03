@@ -1,6 +1,6 @@
-package com.ohgiraffer.tukk_tak.tukk_tak.admin.presentation.api.response;
+package com.ohgiraffer.tukk_tak.tukk_tak.admin.presentation.api.response.payment;
 
-import com.ohgiraffer.tukk_tak.tukk_tak.admin.application.result.AdminPaymentSummaryResult;
+import com.ohgiraffer.tukk_tak.tukk_tak.admin.application.result.payment.AdminPaymentSummaryResult;
 
 /*
  * comment.

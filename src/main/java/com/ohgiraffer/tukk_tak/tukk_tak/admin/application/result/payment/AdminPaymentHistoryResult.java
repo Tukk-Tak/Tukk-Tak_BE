@@ -1,6 +1,6 @@
-package com.ohgiraffer.tukk_tak.tukk_tak.admin.application.result;
+package com.ohgiraffer.tukk_tak.tukk_tak.admin.application.result.payment;
 
-import com.ohgiraffer.tukk_tak.tukk_tak.admin.domain.model.AdminPaymentHistory;
+import com.ohgiraffer.tukk_tak.tukk_tak.admin.domain.model.payment.AdminPaymentHistory;
 
 import java.util.List;
 

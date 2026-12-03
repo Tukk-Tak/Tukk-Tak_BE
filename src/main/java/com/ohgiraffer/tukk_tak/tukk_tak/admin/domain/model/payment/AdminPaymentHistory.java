@@ -1,4 +1,4 @@
-package com.ohgiraffer.tukk_tak.tukk_tak.admin.domain.model;
+package com.ohgiraffer.tukk_tak.tukk_tak.admin.domain.model.payment;
 
 import com.ohgiraffer.tukk_tak.tukk_tak.payment.domain.model.PaymentMethod;
 import com.ohgiraffer.tukk_tak.tukk_tak.payment.domain.model.PaymentStatus;

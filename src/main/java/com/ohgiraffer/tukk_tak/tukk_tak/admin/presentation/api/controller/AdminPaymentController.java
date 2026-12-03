@@ -1,13 +1,13 @@
 package com.ohgiraffer.tukk_tak.tukk_tak.admin.presentation.api.controller;
 
-import com.ohgiraffer.tukk_tak.tukk_tak.admin.application.result.AdminPaymentHistoryResult;
-import com.ohgiraffer.tukk_tak.tukk_tak.admin.application.result.AdminPaymentSummaryResult;
-import com.ohgiraffer.tukk_tak.tukk_tak.admin.application.usecase.AdminPaymentUsecase;
+import com.ohgiraffer.tukk_tak.tukk_tak.admin.application.result.payment.AdminPaymentHistoryResult;
+import com.ohgiraffer.tukk_tak.tukk_tak.admin.application.result.payment.AdminPaymentSummaryResult;
+import com.ohgiraffer.tukk_tak.tukk_tak.admin.application.usecase.payment.AdminPaymentUsecase;
 import com.ohgiraffer.tukk_tak.tukk_tak.admin.presentation.api.common.AdminResponseCode;
 import com.ohgiraffer.tukk_tak.tukk_tak.admin.presentation.api.common.AdminResponseMessage;
 import com.ohgiraffer.tukk_tak.tukk_tak.admin.presentation.api.request.AdminPageRequest;
-import com.ohgiraffer.tukk_tak.tukk_tak.admin.presentation.api.response.AdminPaymentHistoryResponse;
-import com.ohgiraffer.tukk_tak.tukk_tak.admin.presentation.api.response.AdminPaymentSummaryResponse;
+import com.ohgiraffer.tukk_tak.tukk_tak.admin.presentation.api.response.payment.AdminPaymentHistoryResponse;
+import com.ohgiraffer.tukk_tak.tukk_tak.admin.presentation.api.response.payment.AdminPaymentSummaryResponse;
 import com.ohgiraffer.tukk_tak.tukk_tak.global.response.ApiResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

@@ -1,11 +1,11 @@
-package com.ohgiraffer.tukk_tak.tukk_tak.admin.application.service;
+package com.ohgiraffer.tukk_tak.tukk_tak.admin.application.service.payment;
 
-import com.ohgiraffer.tukk_tak.tukk_tak.admin.application.result.AdminPaymentHistoryResult;
-import com.ohgiraffer.tukk_tak.tukk_tak.admin.application.result.AdminPaymentSummaryResult;
-import com.ohgiraffer.tukk_tak.tukk_tak.admin.application.usecase.AdminPaymentUsecase;
-import com.ohgiraffer.tukk_tak.tukk_tak.admin.domain.model.AdminPaymentHistoryPage;
-import com.ohgiraffer.tukk_tak.tukk_tak.admin.domain.model.AdminPaymentSummary;
-import com.ohgiraffer.tukk_tak.tukk_tak.admin.domain.repository.AdminPaymentRepository;
+import com.ohgiraffer.tukk_tak.tukk_tak.admin.application.result.payment.AdminPaymentHistoryResult;
+import com.ohgiraffer.tukk_tak.tukk_tak.admin.application.result.payment.AdminPaymentSummaryResult;
+import com.ohgiraffer.tukk_tak.tukk_tak.admin.application.usecase.payment.AdminPaymentUsecase;
+import com.ohgiraffer.tukk_tak.tukk_tak.admin.domain.model.payment.AdminPaymentHistoryPage;
+import com.ohgiraffer.tukk_tak.tukk_tak.admin.domain.model.payment.AdminPaymentSummary;
+import com.ohgiraffer.tukk_tak.tukk_tak.admin.domain.repository.payment.AdminPaymentRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
