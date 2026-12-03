@@ -1,0 +1,15 @@
+package com.ohgiraffer.tukk_tak.tukk_tak.admin.presentation.api.common;
+
+/*
+ * comment.
+ *  관리자 도메인의 응답 코드 상수 (ADMIN-로 시작)
+ * */
+
+public final class AdminResponseCode {
+
+    private AdminResponseCode() {}
+
+    public static final String PAYMENT_SUMMARY_FETCHED = "ADMIN-PAYMENT-SUMMARY-FETCHED";
+    public static final String PAYMENT_HISTORY_FETCHED = "ADMIN-PAYMENT-HISTORY-FETCHED";
+
+}

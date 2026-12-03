@@ -1,0 +1,39 @@
+package com.ohgiraffer.tukk_tak.tukk_tak.admin.infrastructure.persistence;
+
+import com.ohgiraffer.tukk_tak.tukk_tak.admin.domain.model.AdminPaymentHistory;
+import com.ohgiraffer.tukk_tak.tukk_tak.admin.domain.model.AdminPaymentHistoryPage;
+import com.ohgiraffer.tukk_tak.tukk_tak.admin.domain.model.AdminPaymentSummary;
+import com.ohgiraffer.tukk_tak.tukk_tak.admin.domain.repository.AdminPaymentRepository;
+import com.ohgiraffer.tukk_tak.tukk_tak.payment.domain.model.PaymentStatus;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Repository;
+
+import java.time.LocalDateTime;
+
+/*
+ * comment.
+ *  AdminPaymentRepository 포트의 구현체
+ * */
+
+@Repository
+@RequiredArgsConstructor
+public class AdminPaymentRepositoryAdapter implements AdminPaymentRepository {
+
+    private final AdminPaymentJpaRepository jpaRepository;
+
+    @Override
+    public AdminPaymentSummary summarize(LocalDateTime monthStart, LocalDateTime nextMonthStart) {
+        long total = jpaRepository.sumAmount(PaymentStatus.PAID);
+        long monthly = jpaRepository.sumAmountBetween(PaymentStatus.PAID, monthStart, nextMonthStart);
+        return new AdminPaymentSummary(total, monthly);
+    }
+
+    @Override
+    public AdminPaymentHistoryPage findHistory(int page, int size) {
+        Page<AdminPaymentHistory> result = jpaRepository.findAllHistory(PageRequest.of(page, size));
+        return new AdminPaymentHistoryPage(result.getContent(), result.getTotalElements());
+    }
+
+}

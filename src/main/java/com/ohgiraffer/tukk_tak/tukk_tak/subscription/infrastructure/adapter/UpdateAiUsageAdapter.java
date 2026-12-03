@@ -4,6 +4,7 @@ import com.ohgiraffer.tukk_tak.tukk_tak.site.application.port.UpdateAiUsagePort;
 import com.ohgiraffer.tukk_tak.tukk_tak.subscription.application.policy.PlanLimits;
 import com.ohgiraffer.tukk_tak.tukk_tak.subscription.domain.model.PlanName;
 import com.ohgiraffer.tukk_tak.tukk_tak.subscription.domain.model.SubscriptionStatus;
+import com.ohgiraffer.tukk_tak.tukk_tak.subscription.infrastructure.persistence.AiUsageDailyJpaRepository;
 import com.ohgiraffer.tukk_tak.tukk_tak.subscription.infrastructure.persistence.SubscriptionJpaEntity;
 import com.ohgiraffer.tukk_tak.tukk_tak.subscription.infrastructure.persistence.SubscriptionJpaRepository;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +26,7 @@ public class UpdateAiUsageAdapter implements UpdateAiUsagePort {
     private static final ZoneId SEOUL = ZoneId.of("Asia/Seoul");
 
     private final SubscriptionJpaRepository subscriptionJpaRepository;
+    private final AiUsageDailyJpaRepository aiUsageDailyJpaRepository;
 
     @Override
     @Transactional
@@ -37,6 +39,12 @@ public class UpdateAiUsageAdapter implements UpdateAiUsagePort {
         int limit = PlanLimits.of(plan).aiUsageLimit();
 
         int updated = subscriptionJpaRepository.increaseAiUsage(subscription.getId(), cycleStart, limit);
+
+        // 횟수가 실제로 올라갔을 때만 오늘 집계에도 반영한다 (같은 트랜잭션)
+        if (updated > 0) {
+            aiUsageDailyJpaRepository.increase(today);
+        }
+
         return updated > 0
                 ? Optional.of(new AiUsageCharge(subscription.getId(), cycleStart))
                 : Optional.empty();
@@ -49,7 +57,11 @@ public class UpdateAiUsageAdapter implements UpdateAiUsagePort {
     @Override
     @Transactional
     public void decreaseAiUsage(Long subscriptionId, LocalDate cycleStart) {
-        subscriptionJpaRepository.decreaseAiUsage(subscriptionId, cycleStart);
+        int updated = subscriptionJpaRepository.decreaseAiUsage(subscriptionId, cycleStart);
+        // 실제로 되돌렸을 때만 오늘 집계에서도 뺀다 (자정을 넘겨 실패하면 날짜가 하루 어긋날 수 있으나 0 아래로는 안 내려간다)
+        if (updated > 0) {
+            aiUsageDailyJpaRepository.decrease(LocalDate.now(SEOUL));
+        }
     }
 
     // 오늘 이용 중인 구독 중 가장 높은 플랜
