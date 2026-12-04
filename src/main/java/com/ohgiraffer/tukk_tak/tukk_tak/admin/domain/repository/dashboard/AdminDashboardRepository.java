@@ -2,6 +2,7 @@ package com.ohgiraffer.tukk_tak.tukk_tak.admin.domain.repository.dashboard;
 
 import com.ohgiraffer.tukk_tak.tukk_tak.admin.domain.model.dashboard.AdminDashboardSummary;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 
 /*
