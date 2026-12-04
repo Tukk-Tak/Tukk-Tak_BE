@@ -5,9 +5,12 @@ import lombok.Builder;
 import lombok.Getter;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 @Getter
 public class Site {
+
+    private static final ZoneId SEOUL = ZoneId.of("Asia/Seoul");
 
     private final Long id;
     private final Long memberId;
@@ -36,7 +39,7 @@ public class Site {
 
     // 최초 저장: DRAFT 상태로 생성
     public static Site create(Long memberId, String title) {
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(SEOUL);
         return Site.builder()
                 .memberId(memberId)
                 .title(title)
@@ -51,7 +54,7 @@ public class Site {
     public void update(Long requesterId, String title) {
         validateOwner(requesterId);
         this.title = title;
-        this.lastSavedAt = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(SEOUL);
     }
 
     public void validateOwner(Long requesterId) {
