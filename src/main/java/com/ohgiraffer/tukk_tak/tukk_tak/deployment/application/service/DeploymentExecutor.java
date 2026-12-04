@@ -15,20 +15,26 @@ import com.ohgiraffer.tukk_tak.tukk_tak.global.notification.NotificationCreating
 import com.ohgiraffer.tukk_tak.tukk_tak.global.notification.NotificationType;
 import com.ohgiraffer.tukk_tak.tukk_tak.subscription.application.usecase.PlanPolicyUsecase;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.Optional;
 
 /*
  * comment.
  *  배포를 한 번의 트랜잭션으로 실행한다
- *  실패하면 전부 롤백되고, 실패 기록은 이 클래스를 부른 DeploymentCommandService가 따로 남긴다.
- *  MySQL을 먼저 저장하고 Mongo(발행본)는 마지막에 저장한다. Mongo에서 예외가 나면 MySQL도 같이 롤백된다.
+ *  실패하면 MySQL은 전부 롤백되고, 실패 기록은 이 클래스를 부른 DeploymentCommandService가 따로 남긴다.
+ *  MySQL을 먼저 저장하고 Mongo(발행본)는 마지막에 저장한다. Mongo는 이 트랜잭션에 묶이지 않아 바로 쓰이므로,
+ *  발행본을 쓰기 전에 이전 발행본을 읽어 두고, 커밋이 되지 않고 끝나면(롤백 또는 커밋 실패) 이전 상태로 되돌린다.
  * */
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -78,6 +84,10 @@ public class DeploymentExecutor {
         deploymentRepository.closeAllActiveBySiteId(command.siteId(), now);
         sitePublicationPort.publish(command.siteId(), command.memberId(), command.slug());
         deploymentRepository.save(Deployment.success(command.siteId(), url, now));
+
+        // 발행본은 Mongo라 트랜잭션에 묶이지 않는다: 쓰기 전에 이전 발행본을 기억해 두고, 커밋이 안 되면 되돌린다
+        restorePublishedSiteUnlessCommitted(command.siteId(),
+                publishedSiteRepository.findBySiteId(command.siteId()));
         publishedSiteRepository.save(new PublishedSite(command.siteId(), content.theme(), content.rows(), now));
 
         // 7. 배포 완료 알림 (커밋된 뒤에 발송된다)
@@ -85,6 +95,27 @@ public class DeploymentExecutor {
                 command.memberId(), NotificationType.DEPLOY_COMPLETE, command.siteId(), "사이트가 배포됐어요."));
 
         return new DeploymentResult(command.siteId(), command.slug(), url, now);
+    }
+
+    // 트랜잭션이 커밋으로 끝나지 않으면 발행본을 이전 상태로 되돌린다 (이전 발행본이 없었으면 지운다)
+    private void restorePublishedSiteUnlessCommitted(Long siteId, Optional<PublishedSite> previous) {
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCompletion(int status) {
+                if (status == STATUS_COMMITTED) {
+                    return;
+                }
+                try {
+                    if (previous.isPresent()) {
+                        publishedSiteRepository.save(previous.get());
+                    } else {
+                        publishedSiteRepository.deleteBySiteId(siteId);
+                    }
+                } catch (RuntimeException e) {
+                    log.error("[deployment] 발행본 복원 실패 | siteId={}", siteId, e);
+                }
+            }
+        });
     }
 
 }

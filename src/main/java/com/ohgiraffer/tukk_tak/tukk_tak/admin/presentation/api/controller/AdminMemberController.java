@@ -4,7 +4,7 @@ import com.ohgiraffer.tukk_tak.tukk_tak.admin.application.result.member.AdminMem
 import com.ohgiraffer.tukk_tak.tukk_tak.admin.application.usecase.member.AdminMemberUsecase;
 import com.ohgiraffer.tukk_tak.tukk_tak.admin.presentation.api.common.AdminResponseCode;
 import com.ohgiraffer.tukk_tak.tukk_tak.admin.presentation.api.common.AdminResponseMessage;
-import com.ohgiraffer.tukk_tak.tukk_tak.admin.presentation.api.request.AdminPageRequest;
+import com.ohgiraffer.tukk_tak.tukk_tak.admin.presentation.api.request.AdminSearchRequest;
 import com.ohgiraffer.tukk_tak.tukk_tak.admin.presentation.api.response.member.AdminMemberListResponse;
 import com.ohgiraffer.tukk_tak.tukk_tak.global.response.ApiResponse;
 import jakarta.validation.Valid;
@@ -34,7 +34,7 @@ public class AdminMemberController {
      *  keyword로 닉네임/사업장명, 이름, 이메일을 검색한다. 탈퇴 회원도 status로 구분해서 함께 내려준다.
      * */
     @GetMapping
-    public ResponseEntity<ApiResponse<AdminMemberListResponse>> getMembers(@Valid AdminMemberListRequest request) {
+    public ResponseEntity<ApiResponse<AdminMemberListResponse>> getMembers(@Valid AdminSearchRequest request) {
         AdminMemberListResult result = adminMemberUsecase.getMembers(
                 request.keyword(), request.page(), request.size());
 

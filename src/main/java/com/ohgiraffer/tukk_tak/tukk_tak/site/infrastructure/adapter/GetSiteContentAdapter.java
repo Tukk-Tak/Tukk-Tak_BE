@@ -2,6 +2,8 @@ package com.ohgiraffer.tukk_tak.tukk_tak.site.infrastructure.adapter;
 
 import com.ohgiraffer.tukk_tak.tukk_tak.deployment.application.port.GetSiteContentPort;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.repository.SiteContentRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.util.Optional;
 
@@ -11,6 +13,8 @@ import java.util.Optional;
  *  기존 SiteContentRepository를 그대로 호출하는 얇은 어댑터라 사이트의 저장 흐름은 바뀌지 않는다.
  * */
 
+@Component
+@RequiredArgsConstructor
 public class GetSiteContentAdapter implements GetSiteContentPort {
 
     private final SiteContentRepository siteContentRepository;

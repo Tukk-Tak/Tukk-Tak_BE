@@ -6,11 +6,11 @@ import jakarta.validation.constraints.Size;
 
 /*
  * comment.
- *  관리자 회원 목록 조회 요청 (쿼리스트링: ?page=0&size=10&keyword=홍길동)
- *  keyword는 닉네임(사업장명), 이름, 이메일에서 찾는다. 비어 있으면 전체를 보여준다.
+ *  관리자 검색 목록 조회 공통 요청 (쿼리스트링: ?page=0&size=10&keyword=홍길동)
+ *  keyword는 화면마다 찾는 대상이 다르고, 비어 있으면 전체를 보여준다.
  * */
 
-public record AdminMemberListRequest(
+public record AdminSearchRequest(
         @Min(value = 0, message = "페이지는 0 이상이어야 합니다.")
         Integer page,
 
@@ -21,7 +21,7 @@ public record AdminMemberListRequest(
         @Size(max = 50, message = "검색어는 50자 이하여야 합니다.")
         String keyword
 ) {
-    public AdminMemberListRequest {
+    public AdminSearchRequest {
         if (page == null) {
             page = 0;
         }

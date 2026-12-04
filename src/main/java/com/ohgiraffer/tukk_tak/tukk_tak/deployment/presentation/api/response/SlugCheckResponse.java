@@ -1,5 +1,6 @@
 package com.ohgiraffer.tukk_tak.tukk_tak.deployment.presentation.api.response;
 
+import com.ohgiraffer.tukk_tak.tukk_tak.deployment.application.result.SlugCheckResult;
 import com.ohgiraffer.tukk_tak.tukk_tak.deployment.domain.model.SlugCheckReason;
 
 /*

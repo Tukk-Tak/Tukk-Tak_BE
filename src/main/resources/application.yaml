@@ -104,7 +104,7 @@ app:
 
   # ==== 공개 주소 기본 설정 ====
   deployment:
-    public-base-url: http://54.116.159.194:3030/s
+    public-base-url: ${DEPLOYMENT_PUBLIC_BASE_URL:http://localhost:3030/s}
 
   # ===== AWS S3 (이미지) =====
 cloud:
