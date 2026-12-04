@@ -1,12 +1,10 @@
 package com.ohgiraffer.tukk_tak.tukk_tak.deployment.application.service;
 
+import com.ohgiraffer.tukk_tak.tukk_tak.admin.application.event.DeploymentNotificationPublisher;
 import com.ohgiraffer.tukk_tak.tukk_tak.deployment.application.support.DeploymentUrlResolver;
 import com.ohgiraffer.tukk_tak.tukk_tak.deployment.domain.model.Deployment;
 import com.ohgiraffer.tukk_tak.tukk_tak.deployment.domain.repository.DeploymentRepository;
-import com.ohgiraffer.tukk_tak.tukk_tak.global.notification.NotificationCreatingEvent;
-import com.ohgiraffer.tukk_tak.tukk_tak.global.notification.NotificationType;
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,7 +25,7 @@ public class DeploymentFailureRecorder {
 
     private final DeploymentRepository deploymentRepository;
     private final DeploymentUrlResolver deploymentUrlResolver;
-    private final ApplicationEventPublisher eventPublisher;
+    private final DeploymentNotificationPublisher deploymentNotificationPublisher;
 
     @Transactional
     public void record(Long memberId, Long siteId, String slug, Throwable cause) {
@@ -40,8 +38,7 @@ public class DeploymentFailureRecorder {
                 LocalDateTime.now(SEOUL)));
 
         // 3. 배포 실패 알림 (커밋된 뒤에 발송된다)
-        eventPublisher.publishEvent(new NotificationCreatingEvent(
-                memberId, NotificationType.DEPLOY_FAILED, siteId, "사이트 배포에 실패했어요. 잠시 후 다시 시도해 주세요."));
+        deploymentNotificationPublisher.publishFail(memberId, siteId);
     }
 
 }

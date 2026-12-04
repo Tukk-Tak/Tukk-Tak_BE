@@ -1,5 +1,6 @@
 package com.ohgiraffer.tukk_tak.tukk_tak.deployment.application.service;
 
+import com.ohgiraffer.tukk_tak.tukk_tak.admin.application.event.DeploymentNotificationPublisher;
 import com.ohgiraffer.tukk_tak.tukk_tak.deployment.application.command.DeployCommand;
 import com.ohgiraffer.tukk_tak.tukk_tak.deployment.application.port.GetSiteContentPort;
 import com.ohgiraffer.tukk_tak.tukk_tak.deployment.application.port.SitePublicationPort;
@@ -11,12 +12,9 @@ import com.ohgiraffer.tukk_tak.tukk_tak.deployment.domain.model.PublishedSite;
 import com.ohgiraffer.tukk_tak.tukk_tak.deployment.domain.repository.DeploymentRepository;
 import com.ohgiraffer.tukk_tak.tukk_tak.deployment.domain.repository.PublishedSiteRepository;
 import com.ohgiraffer.tukk_tak.tukk_tak.global.exception.ResourceNotFoundException;
-import com.ohgiraffer.tukk_tak.tukk_tak.global.notification.NotificationCreatingEvent;
-import com.ohgiraffer.tukk_tak.tukk_tak.global.notification.NotificationType;
 import com.ohgiraffer.tukk_tak.tukk_tak.subscription.application.usecase.PlanPolicyUsecase;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -48,7 +46,7 @@ public class DeploymentExecutor {
     private final DeploymentRepository deploymentRepository;
     private final PublishedSiteRepository publishedSiteRepository;
     private final DeploymentUrlResolver deploymentUrlResolver;
-    private final ApplicationEventPublisher eventPublisher;
+    private final DeploymentNotificationPublisher deploymentNotificationPublisher;
 
     public DeploymentResult execute(DeployCommand command) {
 
@@ -91,9 +89,7 @@ public class DeploymentExecutor {
         publishedSiteRepository.save(new PublishedSite(command.siteId(), content.theme(), content.rows(), now));
 
         // 7. 배포 완료 알림 (커밋된 뒤에 발송된다)
-        eventPublisher.publishEvent(new NotificationCreatingEvent(
-                command.memberId(), NotificationType.DEPLOY_COMPLETE, command.siteId(), "사이트가 배포됐어요."));
-
+        deploymentNotificationPublisher.publishComplete(command.memberId(), command.siteId());
         return new DeploymentResult(command.siteId(), command.slug(), url, now);
     }
 
