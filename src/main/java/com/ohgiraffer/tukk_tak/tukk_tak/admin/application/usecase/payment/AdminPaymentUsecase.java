@@ -13,7 +13,7 @@ public interface AdminPaymentUsecase {
     // 누적 총 매출과 이번 달 매출을 조회한다
     AdminPaymentSummaryResult getPaymentSummary();
 
-    // 전체 회원의 결제 내역을 최신순으로 한 페이지 조회한다
-    AdminPaymentHistoryResult getPaymentHistory(int page, int size);
+    // 전체 회원의 결제 내역을 최신순으로 한 페이지 조회한다 (keyword가 있으면 닉네임/이름으로 검색)
+    AdminPaymentHistoryResult getPaymentHistory(String keyword, int page, int size);
 
 }

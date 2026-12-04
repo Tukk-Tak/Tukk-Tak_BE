@@ -9,7 +9,7 @@ import com.ohgiraffer.tukk_tak.tukk_tak.admin.domain.model.business.AdminBusines
 
 public interface AdminBusinessVerificationRepository {
 
-    // 전체 회원의 사업자 인증 내역을 최신 인증순으로 한 페이지 가져온다 (page는 0부터)
-    AdminBusinessVerificationPage findPage(int page, int size);
+    // 승인과 반려/오류를 합쳐 최신순으로 한 페이지 가져온다 (keyword가 있으면 닉네임/이름/사업자번호 검색)
+    AdminBusinessVerificationPage findPage(String keyword, int page, int size);
 
 }

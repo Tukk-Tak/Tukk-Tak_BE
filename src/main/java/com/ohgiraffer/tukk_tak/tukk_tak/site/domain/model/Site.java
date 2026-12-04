@@ -17,9 +17,9 @@ public class Site {
     private String title;
     private final SiteCategory category;
     private SiteStatus status;
-    private final String slug;
+    private String slug;
     private LocalDateTime lastSavedAt;
-    private final LocalDateTime publishedAt;
+    private LocalDateTime publishedAt;
     private final LocalDateTime createdAt;
 
     @Builder
@@ -55,6 +55,19 @@ public class Site {
         validateOwner(requesterId);
         this.title = title;
         LocalDateTime now = LocalDateTime.now(SEOUL);
+    }
+
+    // 배포: 링크명을 정하고 배포 상태로 바꾼다 (본인 사이트만 가능)
+    public void publish(Long requesterId, String slug) {
+        validateOwner(requesterId);
+        this.slug = slug;
+        this.status = SiteStatus.PUBLISHED;
+        this.publishedAt = LocalDateTime.now(SEOUL);
+    }
+
+    // 내리기: 초안으로 돌리고 링크명은 그대로 둔다 (다시 배포하면 같은 주소를 쓴다)
+    public void unpublish() {
+        this.status = SiteStatus.DRAFT;
     }
 
     public void validateOwner(Long requesterId) {

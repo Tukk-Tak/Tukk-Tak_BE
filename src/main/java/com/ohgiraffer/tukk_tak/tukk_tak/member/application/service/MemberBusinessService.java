@@ -9,8 +9,8 @@ import com.ohgiraffer.tukk_tak.tukk_tak.member.application.result.BusinessCheckR
 import com.ohgiraffer.tukk_tak.tukk_tak.member.application.result.MemberInfoResult;
 import com.ohgiraffer.tukk_tak.tukk_tak.member.application.usecase.MemberBusinessUsecase;
 import com.ohgiraffer.tukk_tak.tukk_tak.member.domain.exception.MemberException;
-import com.ohgiraffer.tukk_tak.tukk_tak.member.domain.model.BusinessVerification;
-import com.ohgiraffer.tukk_tak.tukk_tak.member.domain.model.Member;
+import com.ohgiraffer.tukk_tak.tukk_tak.member.domain.model.*;
+import com.ohgiraffer.tukk_tak.tukk_tak.member.domain.repository.BusinessVerificationAttemptRepository;
 import com.ohgiraffer.tukk_tak.tukk_tak.member.domain.repository.BusinessVerificationRepository;
 import com.ohgiraffer.tukk_tak.tukk_tak.member.domain.repository.MemberRepository;
 import lombok.RequiredArgsConstructor;
@@ -47,6 +47,7 @@ public class MemberBusinessService implements MemberBusinessUsecase {
 
     private final MemberRepository memberRepository;
     private final BusinessVerificationRepository businessVerificationRepository;
+    private final BusinessVerificationAttemptRepository attemptRepository;
     private final BusinessVerifier businessVerifier;
     private final FailureCountGuard failureCountGuard;
 
@@ -84,16 +85,27 @@ public class MemberBusinessService implements MemberBusinessUsecase {
             throw MemberException.businessAlreadyUsed();
         }
 
-        // 6. 국세청 진위확인: 대표자명은 입력받지 않고 회원 이름을 쓴다 (호출 실패나 타임아웃은 verifier가 503으로 던진다)
-        BusinessCheckResult check = businessVerifier.verify(
-                businessNumber, command.openDate(), member.getName());
+        // 6. 국세청 진위확인: 대표자명은 입력받지 않고 회원 이름을 쓴다
+        //    호출 실패나 타임아웃이면 ERROR로 기록하고, 기존대로 503 예외를 그대로 던진다
+        BusinessCheckResult check;
+        try {
+            check = businessVerifier.verify(businessNumber, command.openDate(), member.getName());
+        } catch (RuntimeException e) {
+            recordFailure(member.getId(), businessNumber, BusinessVerifyStatus.ERROR,
+                    BusinessVerificationFailReason.API_ERROR);
+            throw e;
+        }
 
         // 불일치: 신규 개업 직후에는 실제로 맞아도 불일치로 나올 수 있다 (안내 문구는 응답 메시지에 있음)
         if (!check.matched()) {
+            recordFailure(member.getId(), businessNumber, BusinessVerifyStatus.REJECTED,
+                    BusinessVerificationFailReason.MISMATCH);
             throw MemberException.businessMismatch();
         }
         // 일치해도 폐업이면 거절 (휴업은 허용)
         if (check.closed()) {
+            recordFailure(member.getId(), businessNumber, BusinessVerifyStatus.REJECTED,
+                    BusinessVerificationFailReason.CLOSED);
             throw MemberException.businessClosed();
         }
 
@@ -121,5 +133,16 @@ public class MemberBusinessService implements MemberBusinessUsecase {
                 saved.getCeoName(), saved.getVerifiedAt());
     }
 
+    // 실패 기록: 관리자 화면용 부가 기록이라, 저장이 실패해도 인증 응답에는 영향을 주지 않는다
+    //            (사업자번호는 로그에 남기지 않는다)
+    private void recordFailure(Long memberId, String businessNumber,
+                               BusinessVerifyStatus status, BusinessVerificationFailReason reason) {
+        try {
+            attemptRepository.save(BusinessVerificationAttempt.of(
+                    memberId, businessNumber, status, reason, LocalDateTime.now(SEOUL)));
+        } catch (RuntimeException e) {
+            log.warn("[business] 실패 기록 저장 실패 | memberId={}, status={}, reason={}", memberId, status, reason, e);
+        }
+    }
 
 }

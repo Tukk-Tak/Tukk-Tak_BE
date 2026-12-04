@@ -44,9 +44,9 @@ public class AdminPaymentService implements AdminPaymentUsecase {
     }
 
     @Override
-    public AdminPaymentHistoryResult getPaymentHistory(int page, int size) {
-        // 1. 결제 내역을 최신순으로 한 페이지 가져온다
-        AdminPaymentHistoryPage historyPage = adminPaymentRepository.findHistory(page, size);
+    public AdminPaymentHistoryResult getPaymentHistory(String keyword, int page, int size) {
+        // 1. 결제 내역을 최신순으로 한 페이지 가져온다 (검색어가 있으면 닉네임/이름으로 거른다)
+        AdminPaymentHistoryPage historyPage = adminPaymentRepository.findHistory(keyword, page, size);
 
         // 2. 전체 페이지 수를 계산한다 (나머지가 있으면 한 페이지 더)
         int totalPages = (int) ((historyPage.totalElements() + size - 1) / size);

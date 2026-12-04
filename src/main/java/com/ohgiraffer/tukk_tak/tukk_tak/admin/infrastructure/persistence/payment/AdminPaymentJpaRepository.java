@@ -38,4 +38,17 @@ public interface AdminPaymentJpaRepository extends JpaRepository<PaymentJpaEntit
             countQuery = "select count(p) from PaymentJpaEntity p")
     Page<AdminPaymentHistory> findAllHistory(Pageable pageable);
 
+
+    // 닉네임이나 이름에 검색어가 들어간 결제 내역 (pattern은 LikePattern으로 만든다, 이스케이프 문자는 !)
+    @Query(value = "select new com.ohgiraffer.tukk_tak.tukk_tak.admin.domain.model.payment.AdminPaymentHistory("
+            + "p.orderId, m.id, m.nickname, s.planName, p.amount, p.method, p.status, p.paidAt) "
+            + "from PaymentJpaEntity p, SubscriptionJpaEntity s, MemberJpaEntity m "
+            + "where p.subscriptionId = s.id and p.memberId = m.id "
+            + "and (m.nickname like :pattern escape '!' or m.name like :pattern escape '!') "
+            + "order by p.paidAt desc, p.id desc",
+            countQuery = "select count(p) from PaymentJpaEntity p, SubscriptionJpaEntity s, MemberJpaEntity m "
+                    + "where p.subscriptionId = s.id and p.memberId = m.id "
+                    + "and (m.nickname like :pattern escape '!' or m.name like :pattern escape '!')")
+    Page<AdminPaymentHistory> searchHistory(@Param("pattern") String pattern, Pageable pageable);
+
 }

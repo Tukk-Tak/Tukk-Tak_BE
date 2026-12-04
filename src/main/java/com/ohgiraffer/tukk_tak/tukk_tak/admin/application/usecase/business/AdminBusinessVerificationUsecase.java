@@ -9,7 +9,7 @@ import com.ohgiraffer.tukk_tak.tukk_tak.admin.application.result.business.AdminB
 
 public interface AdminBusinessVerificationUsecase {
 
-    // 전체 회원의 사업자 인증 내역을 최신 인증순으로 한 페이지 조회한다
-    AdminBusinessVerificationListResult getVerifications(int page, int size);
+    // 승인과 반려/오류를 합쳐 최신순으로 한 페이지 조회한다 (keyword가 있으면 검색)
+    AdminBusinessVerificationListResult getVerifications(String keyword, int page, int size);
 
 }

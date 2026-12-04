@@ -15,5 +15,7 @@ public final class AdminResponseCode {
     public static final String BUSINESS_VERIFICATION_LIST_FETCHED = "ADMIN-BUSINESS-VERIFICATION-LIST-FETCHED";
     public static final String DASHBOARD_SUMMARY_FETCHED = "ADMIN-DASHBOARD-SUMMARY-FETCHED";
     public static final String AI_USAGE_FETCHED = "ADMIN-AI-USAGE-FETCHED";
+    public static final String DEPLOYMENT_LIST_FETCHED = "배포 사이트 목록을 조회했어요.";
+    public static final String DEPLOYMENT_ERROR_LIST_FETCHED = "배포 오류 목록을 조회했어요.";
 
 }
