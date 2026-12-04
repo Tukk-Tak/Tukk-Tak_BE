@@ -9,7 +9,7 @@ import com.ohgiraffer.tukk_tak.tukk_tak.admin.application.result.member.AdminMem
 
 public interface AdminMemberUsecase {
 
-    // 사업자 회원을 가입 최신순으로 한 페이지 조회한다
-    AdminMemberListResult getMembers(int page, int size);
+    // 회원(관리자 포함)을 가입 최신순으로 한 페이지 조회한다 (keyword가 있으면 검색)
+    AdminMemberListResult getMembers(String keyword, int page, int size);
 
 }

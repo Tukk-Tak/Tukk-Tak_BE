@@ -102,6 +102,10 @@ app:
   google:
     client-id: ${GOOGLE_CLIENT_ID:}
 
+  # ==== 공개 주소 기본 설정 ====
+  deployment:
+    public-base-url: http://54.116.159.194:3030/s
+
   # ===== AWS S3 (이미지) =====
 cloud:
   aws:
