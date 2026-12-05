@@ -54,7 +54,7 @@ public class Site {
     public void update(Long requesterId, String title) {
         validateOwner(requesterId);
         this.title = title;
-        LocalDateTime now = LocalDateTime.now(SEOUL);
+        this.lastSavedAt = LocalDateTime.now(SEOUL);
     }
 
     public void validateOwner(Long requesterId) {
