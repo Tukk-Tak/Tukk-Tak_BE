@@ -17,6 +17,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
 
@@ -30,6 +33,10 @@ public class SiteQueryService implements SiteQueryUsecase {
     private final GetMemberPlanPort getMemberPlanPort;
     private final GetDeploymentPort getDeploymentPort;
     private final AiDraftRepository aiDraftRepository;
+
+    private static final ZoneId SEOUL = ZoneId.of("Asia/Seoul");
+    private static final int SITE_RETENTION_DAYS = 180;   // 사이트 초안의 배포 없이 저장 가능한 기간 180일
+    private static final int AI_DRAFT_DISPLAY_DAYS = 7;   // AI 초안의 저장 없이 보관 가능한  기간 7일
 
     @Override
     public SiteListResult getSiteList(Long memberId) {
@@ -66,7 +73,10 @@ public class SiteQueryService implements SiteQueryUsecase {
                             site.getLastSavedAt(),
                             deployment == null ? null : deployment.status(),
                             deployment == null ? null : deployment.url(),
-                            deployment == null ? null : deployment.deployedAt()
+                            deployment == null ? null : deployment.deployedAt(),
+                            site.getStatus() == SiteStatus.DRAFT
+                                    ? remainingDays(site.getCreatedAt().toLocalDate(), SITE_RETENTION_DAYS)
+                                    : null
                     );
                 })
                 .toList();
@@ -75,7 +85,15 @@ public class SiteQueryService implements SiteQueryUsecase {
         // 저장하면 삭제되고 안 건드리면 8일 뒤 삭제
         List<AiDraftInfo> aiDrafts = aiDraftRepository
                 .findByMemberIdAndStatusOrderByIdDesc(memberId, AiDraftStatus.COMPLETED).stream()
-                .map(draft -> new AiDraftInfo(draft.getId(), draft.getCreatedAt()))
+                .map(draft -> new AiDraftInfo(
+                        draft.getId(),
+                        draft.getCreatedAt(),
+                        // AiDraft는 서버 시간으로 저장돼서 서울 날짜로 변환
+                        remainingDays(draft.getCreatedAt()
+                                .atZone(ZoneId.systemDefault())
+                                .withZoneSameInstant(SEOUL)
+                                .toLocalDate(), AI_DRAFT_DISPLAY_DAYS)
+                ))
                 .toList();
 
         return new SiteListResult(
@@ -108,5 +126,11 @@ public class SiteQueryService implements SiteQueryUsecase {
                 content.rows(),
                 site.getLastSavedAt()
         );
+    }
+
+    // 삭제까지 남은 일수 계산
+    private int remainingDays(LocalDate createdDate, int retentionDays) {
+        long days = ChronoUnit.DAYS.between(LocalDate.now(SEOUL), createdDate.plusDays(retentionDays));
+        return (int) Math.max(days, 0);
     }
 }

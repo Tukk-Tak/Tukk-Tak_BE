@@ -25,12 +25,14 @@ public record GetSiteList(
             LocalDateTime lastSavedAt,
             DeploymentStatus deploymentStatus,
             String url,
-            LocalDateTime deployedAt
-            ) {}
+            LocalDateTime deployedAt,
+            Integer remainingDays
+    ) {}
 
     public record AiDraftInfo(
             Long draftId,
-            LocalDateTime createdAt
+            LocalDateTime createdAt,
+            Integer remainingDays
     ) {}
 
     public static GetSiteList from(SiteQueryUsecase.SiteListResult result) {
@@ -44,12 +46,13 @@ public record GetSiteList(
                         site.lastSavedAt(),
                         site.deploymentStatus(),
                         site.url(),
-                        site.deployedAt()
+                        site.deployedAt(),
+                        site.remainingDays()
                 ))
                 .toList();
 
         List<AiDraftInfo> aiDrafts = result.aiDrafts().stream()
-                .map(draft -> new AiDraftInfo(draft.draftId(), draft.createdAt()))
+                .map(draft -> new AiDraftInfo(draft.draftId(), draft.createdAt(), draft.remainingDays()))
                 .toList();
 
         return new GetSiteList(
