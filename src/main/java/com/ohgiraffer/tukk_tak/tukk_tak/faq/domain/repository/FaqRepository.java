@@ -1,7 +1,8 @@
 package com.ohgiraffer.tukk_tak.tukk_tak.faq.domain.repository;
 
-import com.ohgiraffer.tukk_tak.tukk_tak.faq.domain.model.Faq;
+import java.util.Optional;
 
 public interface FaqRepository {
-    Faq findByQuestion(String question);
+
+    Optional<String> findAnswerByQuestion(String question);
 }
