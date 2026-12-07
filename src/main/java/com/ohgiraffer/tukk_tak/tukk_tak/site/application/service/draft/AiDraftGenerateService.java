@@ -15,9 +15,13 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.Map;
+import java.util.concurrent.Executor;
 
 @Slf4j
 @Service
@@ -33,6 +37,7 @@ public class AiDraftGenerateService implements AiDraftGenerateUsecase {
     private final AiDraftPolicy aiDraftPolicy;
     private final AiDraftResultProcessor aiDraftResultProcessor;
     private final SiteRowIdAssigner siteRowIdAssigner;
+    private final Executor taskExecutor;
 
     @Value("${ai.max-attempts}")
     private int maxAttempts;
@@ -46,9 +51,15 @@ public class AiDraftGenerateService implements AiDraftGenerateUsecase {
                 return;
             }
 
-            GeneratedAiDraft generated = generateWithRetry(draft.getInput());
+            long queueWaitMs = Duration.between(draft.getCreatedAt(), LocalDateTime.now()).toMillis();
+            String pool = poolSnapshot();
+
+            GeneratedAiDraft generated = generateWithRetry(draftId, queueWaitMs, pool, draft.getInput());
+
+            long saveStart = System.nanoTime();
             aiDraftResultProcessor.complete(
                     draftId, generated.theme(), siteRowIdAssigner.assign(generated.rows()));
+            logSave(draftId, "COMPLETED", saveStart);
 
         } catch (AiDraftAlreadyProcessedException e) {
             log.info("이미 처리된 AI 초안이라 결과를 버려요. draftId={}", draftId);
@@ -61,30 +72,59 @@ public class AiDraftGenerateService implements AiDraftGenerateUsecase {
     }
 
     // 호출 실패나 결과 검증 실패는 최대 횟수까지 다시 시도
-    private GeneratedAiDraft generateWithRetry(Map<String, Object> input) {
+    private GeneratedAiDraft generateWithRetry(Long draftId, long queueWaitMs, String pool,
+                                               Map<String, Object> input) {
+        long start = System.nanoTime();
         AiDraftGenerationException last = null;
 
         for (int attempt = 1; attempt <= maxAttempts; attempt++) {
             try {
                 GeneratedAiDraft generated = generateAiDraftPort.generate(input);
                 aiDraftPolicy.validateGenerated(generated.theme(), generated.rows());
+                logDraft(draftId, "OK", attempt, queueWaitMs, pool, start, "-");
                 return generated;
             } catch (AiDraftGenerationException e) {
                 last = e;
                 log.warn("AI 초안 생성 시도 실패 ({}/{}): {}", attempt, maxAttempts, e.getMessage());
             }
         }
+        logDraft(draftId, "FAIL", maxAttempts, queueWaitMs, pool, start, last.getMessage());
         throw last;
     }
 
     // 실패 처리도 실패하면 PENDING으로 남겨두고 나중에 stale 정리가 처리
     private void fail(Long draftId) {
         try {
+            long saveStart = System.nanoTime();
             aiDraftResultProcessor.fail(draftId, FAIL_MESSAGE);
+            logSave(draftId, "FAILED", saveStart);
         } catch (AiDraftAlreadyProcessedException e) {
             log.info("이미 처리된 AI 초안이에요. draftId={}", draftId);
         } catch (Exception e) {
             log.error("AI 초안 실패 처리에도 실패했어요. draftId={}", draftId, e);
         }
+    }
+
+    // 초안 1건당 한 줄 (생성 단계): 대기 시간, 풀 상태, 재시도 횟수, AI 호출 + 검증 총 시간, 실패 이유
+    private void logDraft(Long draftId, String result, int attempts, long queueWaitMs, String pool,
+                          long startNanos, String reason) {
+        long totalMs = (System.nanoTime() - startNanos) / 1_000_000;
+        log.info("[AI_METRIC] draft draftId={} result={} attempts={} queueWaitMs={} pool={} totalMs={} reason={}",
+                draftId, result, attempts, queueWaitMs, pool, totalMs, reason);
+    }
+
+    // 결과 저장 단계: 저장, 횟수 환불, 알림까지 걸린 시간
+    private void logSave(Long draftId, String result, long startNanos) {
+        long saveMs = (System.nanoTime() - startNanos) / 1_000_000;
+        log.info("[AI_METRIC] save draftId={} result={} saveMs={}", draftId, result, saveMs);
+    }
+
+    // 생성이 시작되는 순간의 스레드풀 상태
+    private String poolSnapshot() {
+        if (taskExecutor instanceof ThreadPoolTaskExecutor pool) {
+            return "active=" + pool.getActiveCount()
+                    + ",queue=" + pool.getThreadPoolExecutor().getQueue().size();
+        }
+        return "-";
     }
 }
