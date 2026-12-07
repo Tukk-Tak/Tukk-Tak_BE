@@ -1,6 +1,7 @@
 package com.ohgiraffer.tukk_tak.tukk_tak.site.infrastructure.ai;
 
 import com.ohgiraffer.tukk_tak.tukk_tak.site.application.port.GenerateAiDraftPort;
+import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.exception.AiDraftBusyException;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.exception.AiDraftGenerationException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -69,13 +70,21 @@ public class GeminiAiDraftGenerator implements GenerateAiDraftPort {
                     .retrieve()
                     .body(new ParameterizedTypeReference<Map<String, Object>>() {});
 
-            GeneratedAiDraft draft = parse(extractText(response));
+            GeneratedAiDraft draft = AiDraftPostProcessor.process(parse(extractText(response)), input);
             result = "OK";
             return draft;
 
         } catch (AiDraftGenerationException e) {
             error = e;
             throw e;
+        } catch (RestClientResponseException e) {
+            error = e;
+            log.warn("Gemini 호출에 실패했어요. status={}", e.getStatusCode().value());
+            int status = e.getStatusCode().value();
+            if (status == 429 || status == 503) {
+                throw new AiDraftBusyException("AI 요청이 몰려 있어요.");
+            }
+            throw new AiDraftGenerationException("AI 호출에 실패했어요.");
         } catch (Exception e) {
             error = e;
             log.warn("Gemini 호출 또는 응답 처리에 실패했어요.", e);
