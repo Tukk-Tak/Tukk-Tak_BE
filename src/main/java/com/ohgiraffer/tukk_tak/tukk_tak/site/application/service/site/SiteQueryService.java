@@ -73,9 +73,13 @@ public class SiteQueryService implements SiteQueryUsecase {
                             site.getLastSavedAt(),
                             deployment == null ? null : deployment.status(),
                             deployment == null ? null : deployment.url(),
+                            deployment == null ? null : site.getSlug(),
                             deployment == null ? null : deployment.deployedAt(),
                             site.getStatus() == SiteStatus.DRAFT
-                                    ? remainingDays(site.getCreatedAt().toLocalDate(), SITE_RETENTION_DAYS)
+                                    ? remainingDays(site.getCreatedAt()
+                                    .atZone(ZoneId.systemDefault())
+                                    .withZoneSameInstant(SEOUL)
+                                    .toLocalDate(), SITE_RETENTION_DAYS)
                                     : null
                     );
                 })
@@ -124,7 +128,8 @@ public class SiteQueryService implements SiteQueryUsecase {
                 site.getStatus(),
                 content.theme(),
                 content.rows(),
-                site.getLastSavedAt()
+                site.getLastSavedAt(),
+                site.hasUnpublishedChanges()
         );
     }
 

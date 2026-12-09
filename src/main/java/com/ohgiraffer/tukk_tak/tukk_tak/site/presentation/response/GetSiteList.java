@@ -25,6 +25,7 @@ public record GetSiteList(
             LocalDateTime lastSavedAt,
             DeploymentStatus deploymentStatus,
             String url,
+            String slug,
             LocalDateTime deployedAt,
             Integer remainingDays
     ) {}
@@ -46,6 +47,7 @@ public record GetSiteList(
                         site.lastSavedAt(),
                         site.deploymentStatus(),
                         site.url(),
+                        site.slug(),
                         site.deployedAt(),
                         site.remainingDays()
                 ))
