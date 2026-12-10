@@ -41,7 +41,7 @@ public class AiDraftGenerateService implements AiDraftGenerateUsecase {
     @Value("${ai.max-attempts}")
     private int maxAttempts;
 
-    @Value("${ai.retry-delay:3s}")
+    @Value("${ai.retry-delay}")
     private Duration retryDelay;
 
     @Override
