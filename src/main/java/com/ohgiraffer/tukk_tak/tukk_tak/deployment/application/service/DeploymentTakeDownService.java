@@ -1,6 +1,7 @@
 package com.ohgiraffer.tukk_tak.tukk_tak.deployment.application.service;
 
 import com.ohgiraffer.tukk_tak.tukk_tak.deployment.application.port.GetPublishLimitPort;
+import com.ohgiraffer.tukk_tak.tukk_tak.deployment.application.port.OwnerStatusPort;
 import com.ohgiraffer.tukk_tak.tukk_tak.deployment.application.port.SitePublicationPort;
 import com.ohgiraffer.tukk_tak.tukk_tak.deployment.application.support.PublishedSiteRestorer;
 import com.ohgiraffer.tukk_tak.tukk_tak.deployment.application.usecase.DeploymentTakeDownUsecase;
@@ -28,6 +29,7 @@ public class DeploymentTakeDownService implements DeploymentTakeDownUsecase {
     private final PublishedSiteRepository publishedSiteRepository;
     private final PublishedSiteRestorer publishedSiteRestorer;
     private final GetPublishLimitPort getPublishLimitPort;
+    private final OwnerStatusPort ownerStatusPort;
 
     @Override
     @Transactional
@@ -54,7 +56,10 @@ public class DeploymentTakeDownService implements DeploymentTakeDownUsecase {
     @Transactional
     public void takeDownAllByMember(Long memberId) {
 
-        // 1. 배포 중인 사이트를 모두 내린다 (하나라도 실패하면 전부 롤백되고 발행본도 되돌아간다)
+        // 1. 같은 회원의 동시 배포와 순서를 맞춘다 (배포와 같은 잠금을 쓴다)
+        sitePublicationPort.lockOwner(memberId);
+
+        // 2. 배포 중인 사이트를 모두 내린다 (하나라도 실패하면 전부 롤백되고 발행본도 되돌아간다)
         for (Long siteId : sitePublicationPort.findPublishedSiteIds(memberId)) {
             takeDown(siteId);
         }
@@ -68,8 +73,8 @@ public class DeploymentTakeDownService implements DeploymentTakeDownUsecase {
         // 1. 같은 회원의 동시 배포·취소와 순서를 맞춘다
         sitePublicationPort.lockOwner(memberId);
 
-        // 2. 지금 플랜이 허용하는 배포 수
-        int limit = getPublishLimitPort.getPublishLimit(memberId);
+        // 2. 지금 플랜이 허용하는 배포 수 (탈퇴한 회원은 0이라 전부 내려간다)
+        int limit = ownerStatusPort.isActive(memberId) ? getPublishLimitPort.getPublishLimit(memberId) : 0;
 
         // 3. 배포 중인 사이트 (먼저 배포한 순서)
         List<Long> publishedIds = sitePublicationPort.findPublishedSiteIds(memberId);
@@ -98,7 +103,7 @@ public class DeploymentTakeDownService implements DeploymentTakeDownUsecase {
         deploymentRepository.closeAllActiveBySiteId(siteId, LocalDateTime.now(SEOUL));
 
         // 발행본은 Mongo라 바로 지워지므로, 이전 상태를 기억해 두고 커밋이 안 되면 되돌린다
-        publishedSiteRestorer.restoreUnlessCommitted(siteId, publishedSiteRepository.findBySiteId(siteId));
+        publishedSiteRestorer.restoreDeletedUnlessCommitted(siteId, publishedSiteRepository.findBySiteId(siteId));
         publishedSiteRepository.deleteBySiteId(siteId);
     }
 

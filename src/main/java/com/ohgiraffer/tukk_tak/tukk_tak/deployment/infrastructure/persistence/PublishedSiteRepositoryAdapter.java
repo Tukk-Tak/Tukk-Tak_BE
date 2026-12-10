@@ -1,5 +1,6 @@
 package com.ohgiraffer.tukk_tak.tukk_tak.deployment.infrastructure.persistence;
 
+import com.mongodb.DuplicateKeyException;
 import com.ohgiraffer.tukk_tak.tukk_tak.deployment.domain.model.PublishedSite;
 import com.ohgiraffer.tukk_tak.tukk_tak.deployment.domain.repository.PublishedSiteRepository;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +31,18 @@ public class PublishedSiteRepositoryAdapter implements PublishedSiteRepository {
                         publishedSite.rows(), publishedSite.publishedAt()));
 
         springDataRepository.save(document);
+    }
+
+    // siteId에 걸린 UNIQUE 인덱스로 "없을 때만" 저장을 한 번에 처리한다
+    @Override
+    public boolean saveIfAbsent(PublishedSite publishedSite) {
+        try {
+            springDataRepository.insert(PublishedSiteDocument.of(publishedSite.siteId(), publishedSite.theme(),
+                    publishedSite.rows(), publishedSite.publishedAt()));
+            return true;
+        } catch (DuplicateKeyException e) {
+            return false;
+        }
     }
 
     @Override

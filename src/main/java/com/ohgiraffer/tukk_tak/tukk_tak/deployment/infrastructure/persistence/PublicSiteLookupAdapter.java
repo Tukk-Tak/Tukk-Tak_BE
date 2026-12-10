@@ -1,5 +1,6 @@
 package com.ohgiraffer.tukk_tak.tukk_tak.deployment.infrastructure.persistence;
 
+import com.ohgiraffer.tukk_tak.tukk_tak.deployment.application.port.OwnerStatusPort;
 import com.ohgiraffer.tukk_tak.tukk_tak.deployment.application.port.PublicSiteLookupPort;
 import com.ohgiraffer.tukk_tak.tukk_tak.member.domain.model.MemberStatus;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.model.SiteStatus;
@@ -16,13 +17,18 @@ import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
-public class PublicSiteLookupAdapter implements PublicSiteLookupPort {
+public class PublicSiteLookupAdapter implements PublicSiteLookupPort, OwnerStatusPort {
 
     private final PublicSiteJpaRepository jpaRepository;
 
     @Override
     public Optional<Long> findViewableSiteId(String slug) {
         return jpaRepository.findViewableSiteId(slug, SiteStatus.PUBLISHED, MemberStatus.ACTIVE);
+    }
+
+    @Override
+    public boolean isActive(Long memberId) {
+        return jpaRepository.isMemberInStatus(memberId, MemberStatus.ACTIVE);
     }
 
 }

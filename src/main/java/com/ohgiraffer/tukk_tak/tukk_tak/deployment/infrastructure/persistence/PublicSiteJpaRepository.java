@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
 import java.util.Optional;
 
 /*
@@ -29,5 +30,13 @@ public interface PublicSiteJpaRepository extends Repository<SiteJpaEntity, Long>
             @Param("slug") String slug,
             @Param("siteStatus") SiteStatus siteStatus,
             @Param("memberStatus") MemberStatus memberStatus);
+
+    // 회원이 해당 상태인지
+    @Query("select count(m) > 0 from MemberJpaEntity m where m.id = :memberId and m.status = :status")
+    boolean isMemberInStatus(@Param("memberId") Long memberId, @Param("status") MemberStatus status);
+
+    // 해당 상태의 사이트를 가진 회원 id (중복 없이)
+    @Query("select distinct s.memberId from SiteJpaEntity s where s.status = :siteStatus")
+    List<Long> findMemberIdsBySiteStatus(@Param("siteStatus") SiteStatus siteStatus);
 
 }
