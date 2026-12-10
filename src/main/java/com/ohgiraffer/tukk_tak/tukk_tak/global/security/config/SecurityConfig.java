@@ -81,6 +81,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/payments/webhook/toss").permitAll()   // 토스 서버가 호출하는 웹훅
                         .requestMatchers(HttpMethod.GET, "/post", "/post/detail/**", "/post/comment/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/faq/answer").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/deployments/public/**").permitAll()   // 배포된 사이트 공개 조회
                         .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
                         .requestMatchers("/error").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
