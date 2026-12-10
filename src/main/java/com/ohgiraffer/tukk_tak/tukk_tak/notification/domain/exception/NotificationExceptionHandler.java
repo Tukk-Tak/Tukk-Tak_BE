@@ -2,6 +2,7 @@ package com.ohgiraffer.tukk_tak.tukk_tak.notification.domain.exception;
 import com.ohgiraffer.tukk_tak.tukk_tak.global.response.ApiErrorResponse;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -27,6 +28,8 @@ public class NotificationExceptionHandler {
     }
 
     private ResponseEntity<ApiErrorResponse> build(HttpStatus status, String code, String message) {
-        return ResponseEntity.status(status).body(ApiErrorResponse.of(status.value(), code, message));
+        return ResponseEntity.status(status)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(ApiErrorResponse.of(status.value(), code, message));
     }
 }

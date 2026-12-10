@@ -13,7 +13,9 @@ public record GetSiteDetail(
         SiteStatus siteStatus,
         Map<String, Object> theme,
         List<Map<String, Object>> rows,
-        LocalDateTime lastSavedAt
+        LocalDateTime lastSavedAt,
+        boolean hasUnpublishedChanges
+
 ) {
     public static GetSiteDetail from(SiteQueryUsecase.SiteDetailResult result) {
         return new GetSiteDetail(
@@ -22,7 +24,8 @@ public record GetSiteDetail(
                 result.siteStatus(),
                 result.theme(),
                 result.rows(),
-                result.lastSavedAt()
+                result.lastSavedAt(),
+                result.hasUnpublishedChanges()
         );
     }
 }
