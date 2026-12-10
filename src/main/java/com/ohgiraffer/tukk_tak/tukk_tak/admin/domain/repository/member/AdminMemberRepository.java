@@ -11,7 +11,7 @@ import java.time.LocalDate;
 
 public interface AdminMemberRepository {
 
-    // 사업자 회원을 가입 최신순으로 한 페이지 가져온다 (page는 0부터, today는 이용 중인 플랜을 가리는 기준일)
-    AdminMemberPage findPage(int page, int size, LocalDate today);
+    // 회원(관리자 포함)을 가입 최신순으로 한 페이지 가져온다 (keyword가 있으면 닉네임/이름/이메일로 검색)
+    AdminMemberPage findPage(String keyword, int page, int size, LocalDate today);
 
 }

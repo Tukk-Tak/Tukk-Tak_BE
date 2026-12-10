@@ -102,6 +102,11 @@ app:
   google:
     client-id: ${GOOGLE_CLIENT_ID:}
 
+  # ==== 공개 주소 기본 설정 ====
+  deployment:
+    public-base-url: ${DEPLOYMENT_PUBLIC_BASE_URL:http://localhost:3030/s}
+    grafana-url-template: ${GRAFANA_URL_TEMPLATE:}
+
   # ===== AWS S3 (이미지) =====
 cloud:
   aws:
@@ -119,6 +124,7 @@ ai:
   max-attempts: 3
   timeout: 2m
   pending-timeout: 8m
+  retry-delay: 10s
 
   # ==== 결제 ====
 payment:

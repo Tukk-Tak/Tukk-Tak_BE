@@ -65,11 +65,11 @@ public class SiteCommandService implements SiteCommandUsecase {
         saveSitePolicy.validateRows(command.rows());
         saveSitePolicy.validateImages(command.memberId(), command.rows());
 
-        if (command.siteId() == null) {
-            // 같은 회원의 동시 생성 요청이 같은 저장 수를 읽지 않게 먼저 잠금
-            // 잠금보다 앞에 DB 조회를 넣지 말 것 (REPEATABLE READ라 옛날 저장 수가 읽힘)
-            lockMemberPort.lockMember(command.memberId());
+        // 같은 회원의 동시 생성·수정·배포·취소가 서로 덮어쓰지 않게 먼저 잠금
+        // 잠금보다 앞에 DB 조회를 넣지 말 것 (REPEATABLE READ라 옛날 상태가 읽힘)
+        lockMemberPort.lockMember(command.memberId());
 
+        if (command.siteId() == null) {
             long savedCount = siteRepository.countByMemberId(command.memberId());
             PlanName plan = getMemberPlanPort.getPlan(command.memberId());
             saveSitePolicy.validateSaveLimit(savedCount, plan);

@@ -32,3 +32,10 @@
 - 색은 #rrggbb 소문자 6자리로만 쓴다.
 - radius는 0~24px 범위의 "12px" 형식으로 쓴다.
 - font는 noto-sans, noto-serif, gowun-dodum, gaegu, jua, do-hyeon 중 하나만 쓴다.
+
+## 보완 설명이 우선
+보완 설명에 아래 느낌이 있으면 키워드 표의 font와 radius 대신 이 값을 쓴다.
+- 귀여운, 아기자기한, 손으로 만든: gaegu, 20~24px
+- 안심, 건강, 편안한: gowun-dodum, 8~12px
+- 신나는, 시끌벅적한: jua, 16~24px
+- 조용한, 격식 있는: noto-serif, 0~4px

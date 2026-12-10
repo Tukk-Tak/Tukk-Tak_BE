@@ -4,6 +4,7 @@ import com.ohgiraffer.tukk_tak.tukk_tak.admin.domain.model.payment.AdminPaymentH
 import com.ohgiraffer.tukk_tak.tukk_tak.admin.domain.model.payment.AdminPaymentHistoryPage;
 import com.ohgiraffer.tukk_tak.tukk_tak.admin.domain.model.payment.AdminPaymentSummary;
 import com.ohgiraffer.tukk_tak.tukk_tak.admin.domain.repository.payment.AdminPaymentRepository;
+import com.ohgiraffer.tukk_tak.tukk_tak.admin.infrastructure.persistence.common.LikePattern;
 import com.ohgiraffer.tukk_tak.tukk_tak.payment.domain.model.PaymentStatus;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -31,8 +32,11 @@ public class AdminPaymentRepositoryAdapter implements AdminPaymentRepository {
     }
 
     @Override
-    public AdminPaymentHistoryPage findHistory(int page, int size) {
-        Page<AdminPaymentHistory> result = jpaRepository.findAllHistory(PageRequest.of(page, size));
+    public AdminPaymentHistoryPage findHistory(String keyword, int page, int size) {
+        PageRequest pageable = PageRequest.of(page, size);
+        Page<AdminPaymentHistory> result = (keyword == null)
+                ? jpaRepository.findAllHistory(pageable)
+                : jpaRepository.searchHistory(LikePattern.contains(keyword), pageable);
         return new AdminPaymentHistoryPage(result.getContent(), result.getTotalElements());
     }
 

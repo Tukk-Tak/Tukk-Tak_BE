@@ -21,9 +21,10 @@ public class AdminBusinessVerificationService implements AdminBusinessVerificati
     private final AdminBusinessVerificationRepository adminBusinessVerificationRepository;
 
     @Override
-    public AdminBusinessVerificationListResult getVerifications(int page, int size) {
-        // 1. 인증 내역을 최신 인증순으로 한 페이지 가져온다
-        AdminBusinessVerificationPage verificationPage = adminBusinessVerificationRepository.findPage(page, size);
+    public AdminBusinessVerificationListResult getVerifications(String keyword, int page, int size) {
+        // 1. 인증 내역(승인, 반려, 오류)을 최신순으로 한 페이지 가져온다
+        AdminBusinessVerificationPage verificationPage =
+                adminBusinessVerificationRepository.findPage(keyword, page, size);
 
         // 2. 전체 페이지 수를 계산한다 (나머지가 있으면 한 페이지 더)
         int totalPages = (int) ((verificationPage.totalElements() + size - 1) / size);

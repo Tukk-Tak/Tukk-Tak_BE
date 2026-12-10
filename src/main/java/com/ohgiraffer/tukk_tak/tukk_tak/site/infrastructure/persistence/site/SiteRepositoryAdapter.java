@@ -1,6 +1,7 @@
 package com.ohgiraffer.tukk_tak.tukk_tak.site.infrastructure.persistence.site;
 
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.model.Site;
+import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.model.SiteStatus;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.repository.SiteRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -41,6 +42,28 @@ public class SiteRepositoryAdapter implements SiteRepository {
     @Override
     public List<Site> findAllByMemberId(Long memberId) {
         return springDataSiteRepository.findAllByMemberIdOrderByLastSavedAtDesc(memberId).stream()
+                .map(SiteJpaEntity::toDomain)
+                .toList();
+    }
+
+    @Override
+    public Optional<Site> findBySlug(String slug) {
+        return springDataSiteRepository.findBySlug(slug).map(SiteJpaEntity::toDomain);
+    }
+
+    @Override
+    public boolean existsBySlug(String slug) {
+        return springDataSiteRepository.existsBySlug(slug);
+    }
+
+    @Override
+    public int countByMemberIdAndStatus(Long memberId, SiteStatus status) {
+        return springDataSiteRepository.countByMemberIdAndStatus(memberId, status);
+    }
+
+    @Override
+    public List<Site> findAllByMemberIdAndStatus(Long memberId, SiteStatus status) {
+        return springDataSiteRepository.findAllByMemberIdAndStatus(memberId, status).stream()
                 .map(SiteJpaEntity::toDomain)
                 .toList();
     }
