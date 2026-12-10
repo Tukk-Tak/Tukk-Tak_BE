@@ -73,10 +73,13 @@ public class AdminBusinessVerificationRepositoryAdapter implements AdminBusiness
         params.put("pattern", "%" + keyword.replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%");
         StringBuilder where = new StringBuilder(
                 " where t.nickname like :pattern escape '!' or t.name like :pattern escape '!'");
-        String digits = keyword.replaceAll("[^0-9]", "");
-        if (!digits.isEmpty()) {
-            params.put("numberPattern", "%" + digits + "%");
-            where.append(" or t.business_number like :numberPattern");
+        // 숫자와 구분자(-, 공백)로만 된 검색어일 때만 사업자번호에서도 찾는다
+        if (keyword.matches("[0-9\\-\\s]+")) {
+            String digits = keyword.replaceAll("[^0-9]", "");
+            if (!digits.isEmpty()) {
+                params.put("numberPattern", "%" + digits + "%");
+                where.append(" or t.business_number like :numberPattern");
+            }
         }
         return where.toString();
     }

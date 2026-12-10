@@ -1,4 +1,4 @@
-package com.ohgiraffer.tukk_tak.tukk_tak.admin.application.event;
+package com.ohgiraffer.tukk_tak.tukk_tak.deployment.application.event;
 
 import com.ohgiraffer.tukk_tak.tukk_tak.global.notification.NotificationCreatingEvent;
 import com.ohgiraffer.tukk_tak.tukk_tak.global.notification.NotificationType;

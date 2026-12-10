@@ -54,7 +54,7 @@ public class Site {
     public void update(Long requesterId, String title) {
         validateOwner(requesterId);
         this.title = title;
-        LocalDateTime now = LocalDateTime.now(SEOUL);
+        this.lastSavedAt = LocalDateTime.now(SEOUL);
     }
 
     // 배포: 링크명을 정하고 배포 상태로 바꾼다 (본인 사이트만 가능)

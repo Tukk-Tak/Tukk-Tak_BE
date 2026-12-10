@@ -1,6 +1,7 @@
 package com.ohgiraffer.tukk_tak.tukk_tak.admin.application.support;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
 
 /*
  * comment.
@@ -9,6 +10,7 @@ import org.springframework.beans.factory.annotation.Value;
  *  (예: https://grafana.example.com/d/site?var-slug={slug})
  * */
 
+@Component
 public class GrafanaUrlResolver {
 
     private final String template;

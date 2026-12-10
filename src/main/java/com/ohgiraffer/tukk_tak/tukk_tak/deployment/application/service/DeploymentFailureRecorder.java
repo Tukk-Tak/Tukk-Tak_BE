@@ -1,6 +1,6 @@
 package com.ohgiraffer.tukk_tak.tukk_tak.deployment.application.service;
 
-import com.ohgiraffer.tukk_tak.tukk_tak.admin.application.event.DeploymentNotificationPublisher;
+import com.ohgiraffer.tukk_tak.tukk_tak.deployment.application.event.DeploymentNotificationPublisher;
 import com.ohgiraffer.tukk_tak.tukk_tak.deployment.application.support.DeploymentUrlResolver;
 import com.ohgiraffer.tukk_tak.tukk_tak.deployment.domain.model.Deployment;
 import com.ohgiraffer.tukk_tak.tukk_tak.deployment.domain.repository.DeploymentRepository;

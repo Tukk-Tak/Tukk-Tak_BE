@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 
 /*
  * comment.
- *  DeploymentRepository 포트의 구현체
+ *  AdminDeploymentRepository 포트의 구현체
  * */
 
 @Repository
@@ -23,6 +23,11 @@ public class DeploymentRepositoryAdapter implements DeploymentRepository {
     @Override
     public Deployment save(Deployment deployment) {
         return jpaRepository.save(DeploymentJpaEntity.fromDomain(deployment)).toDomain();
+    }
+
+    @Override
+    public boolean existsById(Long id) {
+        return jpaRepository.existsById(id);
     }
 
     // UPDATE는 트랜잭션이 필요해서, 호출하는 쪽에 트랜잭션이 없어도 동작하게 붙여 둔다
