@@ -5,12 +5,9 @@ import lombok.Builder;
 import lombok.Getter;
 
 import java.time.LocalDateTime;
-import java.time.ZoneId;
 
 @Getter
 public class Site {
-
-    private static final ZoneId SEOUL = ZoneId.of("Asia/Seoul");
 
     private final Long id;
     private final Long memberId;
@@ -39,7 +36,7 @@ public class Site {
 
     // 최초 저장: DRAFT 상태로 생성
     public static Site create(Long memberId, String title) {
-        LocalDateTime now = LocalDateTime.now(SEOUL);
+        LocalDateTime now = LocalDateTime.now();
         return Site.builder()
                 .memberId(memberId)
                 .title(title)
@@ -54,7 +51,7 @@ public class Site {
     public void update(Long requesterId, String title) {
         validateOwner(requesterId);
         this.title = title;
-        LocalDateTime now = LocalDateTime.now(SEOUL);
+        this.lastSavedAt = LocalDateTime.now();
     }
 
     public void validateOwner(Long requesterId) {
@@ -62,5 +59,13 @@ public class Site {
             throw new SiteForbiddenException("본인의 사이트만 이용할 수 있어요.");
         }
     }
+
+    // 배포 반영 후에 다시 저장한 내용이 있는지
+    public boolean hasUnpublishedChanges() {
+        return status == SiteStatus.PUBLISHED
+                && publishedAt != null
+                && lastSavedAt.isAfter(publishedAt);
+    }
+    // 배포 시간보다 lastSavedAt이 더 늦다면 그건 배포 이후 뭔가 수정/저장이 있었다는 뜻
 
 }

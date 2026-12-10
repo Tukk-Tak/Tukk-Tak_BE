@@ -19,7 +19,8 @@ public interface SiteQueryUsecase {
             SiteStatus siteStatus,
             Map<String, Object> theme,
             List<Map<String, Object>> rows,
-            LocalDateTime lastSavedAt
+            LocalDateTime lastSavedAt,
+            boolean hasUnpublishedChanges
     ) {}
 
     record SiteListResult(
@@ -40,11 +41,14 @@ public interface SiteQueryUsecase {
             LocalDateTime lastSavedAt,
             DeploymentStatus deploymentStatus,   // DRAFT는 null
             String url,                          // DRAFT는 null
-            LocalDateTime deployedAt             // DRAFT는 null
+            String slug,                         // 배포한 적 없으면 null
+            LocalDateTime deployedAt,            // DRAFT는 null
+            Integer remainingDays
     ) {}
 
     record AiDraftInfo(
             Long draftId,
-            LocalDateTime createdAt
+            LocalDateTime createdAt,
+            Integer remainingDays
     ) {}
 }
