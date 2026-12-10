@@ -27,9 +27,9 @@ public class AdminMemberService implements AdminMemberUsecase {
     private final AdminMemberRepository adminMemberRepository;
 
     @Override
-    public AdminMemberListResult getMembers(int page, int size) {
-        // 1. 회원 한 페이지를 가져온다 (플랜과 사업자 인증 여부까지 함께 채워진다)
-        AdminMemberPage memberPage = adminMemberRepository.findPage(page, size, LocalDate.now(SEOUL));
+    public AdminMemberListResult getMembers(String keyword, int page, int size) {
+        // 1. 회원 한 페이지를 가져온다 (플랜과 사업자 인증 상태까지 함께 채워진다)
+        AdminMemberPage memberPage = adminMemberRepository.findPage(keyword, page, size, LocalDate.now(SEOUL));
 
         // 2. 전체 페이지 수를 계산한다 (나머지가 있으면 한 페이지 더)
         int totalPages = (int) ((memberPage.totalElements() + size - 1) / size);

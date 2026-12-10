@@ -1,6 +1,5 @@
 package com.ohgiraffer.tukk_tak.tukk_tak.admin.infrastructure.persistence.member;
 
-import com.ohgiraffer.tukk_tak.tukk_tak.member.domain.model.Role;
 import com.ohgiraffer.tukk_tak.tukk_tak.member.infrastructure.persistence.MemberJpaEntity;
 import com.ohgiraffer.tukk_tak.tukk_tak.subscription.domain.model.SubscriptionStatus;
 import org.springframework.data.domain.Page;
@@ -20,13 +19,25 @@ import java.util.List;
 
 public interface AdminMemberJpaRepository extends JpaRepository<MemberJpaEntity, Long> {
 
-    // 해당 권한의 회원을 가입 최신순으로 한 페이지 읽는다 (탈퇴 회원도 포함)
+    // 전체 회원(관리자 포함)을 가입 최신순으로 한 페이지 읽는다 (탈퇴 회원도 포함)
     @Query(value = "select new com.ohgiraffer.tukk_tak.tukk_tak.admin.infrastructure.persistence.member.AdminMemberRow("
             + "m.id, m.nickname, m.name, m.email, m.loginType, m.status, m.createdAt) "
-            + "from MemberJpaEntity m where m.role = :role "
+            + "from MemberJpaEntity m "
             + "order by m.createdAt desc, m.id desc",
-            countQuery = "select count(m) from MemberJpaEntity m where m.role = :role")
-    Page<AdminMemberRow> findPageByRole(@Param("role") Role role, Pageable pageable);
+            countQuery = "select count(m) from MemberJpaEntity m")
+    Page<AdminMemberRow> findPageAll(Pageable pageable);
+
+    // 닉네임/이름/이메일에 검색어가 들어간 회원 (pattern은 어댑터가 % _ 를 이스케이프해서 만든다, 이스케이프 문자는 !)
+    @Query(value = "select new com.ohgiraffer.tukk_tak.tukk_tak.admin.infrastructure.persistence.member.AdminMemberRow("
+            + "m.id, m.nickname, m.name, m.email, m.loginType, m.status, m.createdAt) "
+            + "from MemberJpaEntity m "
+            + "where m.nickname like :pattern escape '!' or m.name like :pattern escape '!' "
+            + "or m.email like :pattern escape '!' "
+            + "order by m.createdAt desc, m.id desc",
+            countQuery = "select count(m) from MemberJpaEntity m "
+                    + "where m.nickname like :pattern escape '!' or m.name like :pattern escape '!' "
+                    + "or m.email like :pattern escape '!'")
+    Page<AdminMemberRow> searchPage(@Param("pattern") String pattern, Pageable pageable);
 
     // 지정한 회원들의 오늘 이용 중인 구독 플랜 (한 회원에 여러 개일 수 있어 높은 플랜은 어댑터가 고른다)
     @Query("select new com.ohgiraffer.tukk_tak.tukk_tak.admin.infrastructure.persistence.member.AdminMemberPlanRow("
@@ -42,5 +53,13 @@ public interface AdminMemberJpaRepository extends JpaRepository<MemberJpaEntity,
     @Query("select distinct b.memberId from BusinessVerificationJpaEntity b "
             + "where b.memberId in :memberIds")
     List<Long> findVerifiedMemberIds(@Param("memberIds") List<Long> memberIds);
+
+    // 지정한 회원들의 가장 최근 인증 실패 상태 (회원마다 마지막 기록 1건만 읽는다)
+    @Query("select new com.ohgiraffer.tukk_tak.tukk_tak.admin.infrastructure.persistence.member.AdminMemberAttemptRow("
+            + "a.memberId, a.status) "
+            + "from BusinessVerificationAttemptJpaEntity a "
+            + "where a.memberId in :memberIds "
+            + "and a.id = (select max(a2.id) from BusinessVerificationAttemptJpaEntity a2 where a2.memberId = a.memberId)")
+    List<AdminMemberAttemptRow> findLatestAttempts(@Param("memberIds") List<Long> memberIds);
 
 }

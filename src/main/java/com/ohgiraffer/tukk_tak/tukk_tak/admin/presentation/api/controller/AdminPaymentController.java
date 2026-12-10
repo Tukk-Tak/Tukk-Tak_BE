@@ -5,7 +5,7 @@ import com.ohgiraffer.tukk_tak.tukk_tak.admin.application.result.payment.AdminPa
 import com.ohgiraffer.tukk_tak.tukk_tak.admin.application.usecase.payment.AdminPaymentUsecase;
 import com.ohgiraffer.tukk_tak.tukk_tak.admin.presentation.api.common.AdminResponseCode;
 import com.ohgiraffer.tukk_tak.tukk_tak.admin.presentation.api.common.AdminResponseMessage;
-import com.ohgiraffer.tukk_tak.tukk_tak.admin.presentation.api.request.AdminPageRequest;
+import com.ohgiraffer.tukk_tak.tukk_tak.admin.presentation.api.request.AdminSearchRequest;
 import com.ohgiraffer.tukk_tak.tukk_tak.admin.presentation.api.response.payment.AdminPaymentHistoryResponse;
 import com.ohgiraffer.tukk_tak.tukk_tak.admin.presentation.api.response.payment.AdminPaymentSummaryResponse;
 import com.ohgiraffer.tukk_tak.tukk_tak.global.response.ApiResponse;
@@ -46,12 +46,13 @@ public class AdminPaymentController {
      * comment.
      *  결제 내역 조회 API
      *  전체 회원의 결제 내역을 최신순으로 한 페이지씩 보여준다. (page는 0부터, size는 기본 10건)
+     *  keyword로 회원 닉네임과 이름을 검색한다.
      * */
     @GetMapping
     public ResponseEntity<ApiResponse<AdminPaymentHistoryResponse>> getPaymentHistory(
-            @Valid AdminPageRequest request) {
+            @Valid AdminSearchRequest request) {
         AdminPaymentHistoryResult result = adminPaymentUsecase.getPaymentHistory(
-                request.page(), request.size());
+                request.keyword(), request.page(), request.size());
 
         return ResponseEntity.ok(ApiResponse.success(AdminResponseCode.PAYMENT_HISTORY_FETCHED,
                 AdminResponseMessage.PAYMENT_HISTORY_FETCHED, AdminPaymentHistoryResponse.from(result)));

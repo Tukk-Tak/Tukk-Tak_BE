@@ -81,7 +81,7 @@ public class PaymentCommandService implements PaymentCommandUsecase {
 
         // 5. 주문번호와 상품명 생성 (주문번호는 payment.order_id UNIQUE라 겹치지 않게 UUID를 쓴다)
         String orderId = ORDER_ID_PREFIX + UUID.randomUUID().toString().replace("-", "");
-        String orderName = "툭탁 " + planName.name() + " " + command.months() + "개월";
+        String orderName = "뚝딱 " + planName.name() + " " + command.months() + "개월";
 
         // 6. 카카오페이는 ready 호출로 tid와 이동 주소를 받는다 (토스는 프론트가 결제위젯으로 처리)
         KakaoReadyResult ready = null;

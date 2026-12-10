@@ -20,7 +20,7 @@ public record AdminMember(
         LoginType loginType,
         MemberStatus status,            // ACTIVE: 정상, WITHDRAWN: 탈퇴
         PlanName planName,              // 오늘 이용 중인 가장 높은 플랜 (없으면 FREE)
-        boolean businessVerified,       // 사업자 인증을 마쳤는지
+        AdminBusinessStatus businessStatus, // 사업자 인증 상태 (NONE/APPROVED/REJECTED/ERROR)
         Instant createdAt
 ) {
 }
