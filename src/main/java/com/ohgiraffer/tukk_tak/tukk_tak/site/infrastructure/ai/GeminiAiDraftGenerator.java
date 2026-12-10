@@ -162,12 +162,12 @@ public class GeminiAiDraftGenerator implements GenerateAiDraftPort {
         return error.getClass().getSimpleName();
     }
 
-    @SuppressWarnings("unchecked")
     private String finishReason(Map<String, Object> response) {
-        if (response == null || !(response.get("candidates") instanceof List<?> candidates) || candidates.isEmpty()) {
+        if (response == null || !(response.get("candidates") instanceof List<?> candidates) || candidates.isEmpty()
+                || !(candidates.get(0) instanceof Map<?, ?> first)) {
             return "-";
         }
-        Object reason = ((Map<String, Object>) candidates.get(0)).get("finishReason");
+        Object reason = first.get("finishReason");
         return reason == null ? "-" : reason.toString();
     }
 

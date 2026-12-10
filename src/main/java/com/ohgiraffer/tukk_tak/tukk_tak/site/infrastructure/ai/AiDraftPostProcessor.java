@@ -52,20 +52,26 @@ final class AiDraftPostProcessor {
     }
 
     // bg와 surface 둘 다에서 읽힐 때까지 검정 또는 흰색을 조금씩 섞는다
+    // 목표에 못 미치면 원래 색을 포함해 가장 잘 읽히는 색을 쓴다
     private static String readable(String color, int[] bg, int[] surface, double min) {
         int[] black = {0, 0, 0};
         int[] white = {255, 255, 255};
-        int[] target = contrast(black, bg) > contrast(white, bg) ? black : white;
+        int[] target = worstContrast(black, bg, surface) > worstContrast(white, bg, surface) ? black : white;
 
         int[] original = rgb(color);
-        int[] result = original;
-        for (int step = 1; step <= STEPS; step++) {
-            if (contrast(result, bg) >= min && contrast(result, surface) >= min) {
-                break;
+        int[] best = original;
+        for (int step = 1; step <= STEPS && worstContrast(best, bg, surface) < min; step++) {
+            int[] mixed = mix(original, target, (double) step / STEPS);
+            if (worstContrast(mixed, bg, surface) > worstContrast(best, bg, surface)) {
+                best = mixed;
             }
-            result = mix(original, target, (double) step / STEPS);
         }
-        return String.format("#%02x%02x%02x", result[0], result[1], result[2]);
+        return String.format("#%02x%02x%02x", best[0], best[1], best[2]);
+    }
+
+    // bg와 surface 중 더 안 읽히는 쪽의 대비
+    private static double worstContrast(int[] color, int[] bg, int[] surface) {
+        return Math.min(contrast(color, bg), contrast(color, surface));
     }
 
     private static void fillImages(List<Map<String, Object>> rows) {
