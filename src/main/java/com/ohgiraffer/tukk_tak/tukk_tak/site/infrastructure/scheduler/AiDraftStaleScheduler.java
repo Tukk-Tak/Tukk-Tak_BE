@@ -26,7 +26,7 @@ public class AiDraftStaleScheduler {
     *  pending 상태로 5분이 넘어가면 실패처리하는 스케줄러 */
 
     private static final int BATCH_SIZE = 100;
-    private static final String FAIL_MESSAGE  = "AI 초안 생성 시간이 초과됐어요.";
+    private static final String FAIL_MESSAGE  = "AI 초안 생성 시간이 초과됐어요. 사용 횟수는 차감되지 않아요.";
 
     private final SpringDataAiDraftRepository springDataAiDraftRepository;
     private final AiDraftResultProcessor aiDraftResultProcessor;
