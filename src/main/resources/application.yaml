@@ -124,6 +124,7 @@ ai:
   max-attempts: 3
   timeout: 2m
   pending-timeout: 8m
+  retry-delay: 10s
 
   # ==== 결제 ====
 payment:

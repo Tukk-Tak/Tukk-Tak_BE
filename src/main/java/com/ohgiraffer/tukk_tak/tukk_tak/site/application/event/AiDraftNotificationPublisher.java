@@ -19,8 +19,8 @@ public class AiDraftNotificationPublisher {
     }
 
     // 생성 실패
-    public void publishFail(Long memberId, Long draftId) {
+    public void publishFail(Long memberId, Long draftId, String message) {
         eventPublisher.publishEvent(new NotificationCreatingEvent(
-                memberId, NotificationType.AI_FAILED, draftId, "AI 초안을 만들지 못했어요. 사용 횟수는 차감되지 않았어요."));
+                memberId, NotificationType.AI_FAILED, draftId, message));
     }
 }
