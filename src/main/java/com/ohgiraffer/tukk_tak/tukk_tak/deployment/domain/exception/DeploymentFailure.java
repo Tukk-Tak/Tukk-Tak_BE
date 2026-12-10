@@ -12,5 +12,6 @@ public enum DeploymentFailure {
     SLUG_TAKEN,                 // 다른 사이트가 이미 쓰는 링크명 (409)
     SLUG_CHANGE_NOT_ALLOWED,    // 한 번 정한 링크명은 바꿀 수 없음 (400)
     CONTENT_NOT_FOUND,          // 저장된 사이트 내용이 없음 (400)
+    NOT_PUBLISHED,              // 배포 중인 사이트가 아님 (409)
     DEPLOY_FAILED               // 배포 작업이 실패함 (500)
 }

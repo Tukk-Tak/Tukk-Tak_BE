@@ -14,6 +14,9 @@ public class DeploymentResponseMessage {
     public static final String SLUG_TAKEN = "이미 사용 중인 링크명이에요.";
     public static final String SLUG_CHANGE_NOT_ALLOWED = "한 번 정한 링크명은 바꿀 수 없어요.";
     public static final String CONTENT_NOT_FOUND = "저장된 사이트 내용이 없어요. 먼저 사이트를 저장해 주세요.";
+    public static final String CANCELED = "배포를 취소했어요.";
+    public static final String PUBLIC_SITE_FETCHED = "배포된 사이트를 불러왔어요.";
+    public static final String NOT_PUBLISHED = "배포 중인 사이트가 아니에요.";
     public static final String DEPLOY_FAILED = "배포에 실패했어요. 잠시 후 다시 시도해 주세요.";
 
     private DeploymentResponseMessage() {

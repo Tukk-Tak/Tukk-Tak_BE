@@ -14,6 +14,9 @@ public class DeploymentResponseCode {
     public static final String SLUG_TAKEN = "DEPLOYMENT-SLUG-TAKEN";
     public static final String SLUG_CHANGE_NOT_ALLOWED = "DEPLOYMENT-SLUG-CHANGE-NOT-ALLOWED";
     public static final String CONTENT_NOT_FOUND = "DEPLOYMENT-CONTENT-NOT-FOUND";
+    public static final String CANCELED = "DEPLOYMENT-CANCELED";
+    public static final String PUBLIC_SITE_FETCHED = "DEPLOYMENT-PUBLIC-SITE-FETCHED";
+    public static final String NOT_PUBLISHED = "DEPLOYMENT-NOT-PUBLISHED";
     public static final String DEPLOY_FAILED = "DEPLOYMENT-DEPLOY-FAILED";
 
     private DeploymentResponseCode() {

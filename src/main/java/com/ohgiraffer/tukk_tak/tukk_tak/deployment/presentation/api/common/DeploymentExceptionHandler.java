@@ -43,6 +43,8 @@ public class DeploymentExceptionHandler {
                     DeploymentResponseCode.SLUG_CHANGE_NOT_ALLOWED, DeploymentResponseMessage.SLUG_CHANGE_NOT_ALLOWED);
             case CONTENT_NOT_FOUND -> new Spec(HttpStatus.BAD_REQUEST,
                     DeploymentResponseCode.CONTENT_NOT_FOUND, DeploymentResponseMessage.CONTENT_NOT_FOUND);
+            case NOT_PUBLISHED -> new Spec(HttpStatus.CONFLICT,
+                    DeploymentResponseCode.NOT_PUBLISHED, DeploymentResponseMessage.NOT_PUBLISHED);
             case DEPLOY_FAILED -> new Spec(HttpStatus.INTERNAL_SERVER_ERROR,
                     DeploymentResponseCode.DEPLOY_FAILED, DeploymentResponseMessage.DEPLOY_FAILED);
         };

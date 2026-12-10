@@ -3,9 +3,11 @@ package com.ohgiraffer.tukk_tak.tukk_tak.deployment.application.service;
 import com.ohgiraffer.tukk_tak.tukk_tak.deployment.application.event.DeploymentNotificationPublisher;
 import com.ohgiraffer.tukk_tak.tukk_tak.deployment.application.command.DeployCommand;
 import com.ohgiraffer.tukk_tak.tukk_tak.deployment.application.port.GetSiteContentPort;
+import com.ohgiraffer.tukk_tak.tukk_tak.deployment.application.port.OwnerStatusPort;
 import com.ohgiraffer.tukk_tak.tukk_tak.deployment.application.port.SitePublicationPort;
 import com.ohgiraffer.tukk_tak.tukk_tak.deployment.application.result.DeploymentResult;
 import com.ohgiraffer.tukk_tak.tukk_tak.deployment.application.support.DeploymentUrlResolver;
+import com.ohgiraffer.tukk_tak.tukk_tak.deployment.application.support.PublishedSiteRestorer;
 import com.ohgiraffer.tukk_tak.tukk_tak.deployment.domain.exception.DeploymentException;
 import com.ohgiraffer.tukk_tak.tukk_tak.deployment.domain.model.Deployment;
 import com.ohgiraffer.tukk_tak.tukk_tak.deployment.domain.model.PublishedSite;
@@ -47,11 +49,17 @@ public class DeploymentExecutor {
     private final PublishedSiteRepository publishedSiteRepository;
     private final DeploymentUrlResolver deploymentUrlResolver;
     private final DeploymentNotificationPublisher deploymentNotificationPublisher;
+    private final PublishedSiteRestorer publishedSiteRestorer;
+    private final OwnerStatusPort ownerStatusPort;
 
     public DeploymentResult execute(DeployCommand command) {
 
         // 1. 같은 회원의 동시 배포를 한 줄로 세운다 (잠금보다 앞에 DB 조회를 넣지 말 것: REPEATABLE READ라 옛날 개수가 읽힌다)
+        //    잠근 뒤에 정상 회원인지 본다 (탈퇴 정리가 끝난 뒤 대기하던 배포가 저장되지 않게)
         sitePublicationPort.lockOwner(command.memberId());
+        if (!ownerStatusPort.isActive(command.memberId())) {
+            throw new ResourceNotFoundException("존재하지 않는 사이트예요.");
+        }
 
         // 2. 사이트 조회 (본인 사이트가 아니면 없는 사이트로 본다)
         SitePublicationPort.SiteInfo site = sitePublicationPort.findSite(command.siteId())

@@ -34,6 +34,9 @@ public class DeploymentException extends RuntimeException {
   // 저장된 사이트 내용이 없는 경우
   public static DeploymentException contentNotFound() { return new DeploymentException(DeploymentFailure.CONTENT_NOT_FOUND, null); }
 
+  // 배포 중이 아닌 사이트를 취소하려는 경우
+  public static DeploymentException notPublished() { return new DeploymentException(DeploymentFailure.NOT_PUBLISHED, null); }
+
   // 배포 작업이 실패한 경우 (원인을 같이 들고 있어서 서버 로그에서 볼 수 있다)
   public static DeploymentException deployFailed(Throwable cause) { return new DeploymentException(DeploymentFailure.DEPLOY_FAILED, cause); }
 

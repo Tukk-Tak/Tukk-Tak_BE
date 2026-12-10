@@ -22,4 +22,6 @@ public interface SiteRepository {
     boolean existsBySlug(String slug);
 
     int countByMemberIdAndStatus(Long memberId, SiteStatus status);
+
+    List<Site> findAllByMemberIdAndStatus(Long memberId, SiteStatus status);
 }
