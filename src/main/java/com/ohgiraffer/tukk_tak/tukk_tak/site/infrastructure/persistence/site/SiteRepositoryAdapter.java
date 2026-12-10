@@ -60,4 +60,11 @@ public class SiteRepositoryAdapter implements SiteRepository {
     public int countByMemberIdAndStatus(Long memberId, SiteStatus status) {
         return springDataSiteRepository.countByMemberIdAndStatus(memberId, status);
     }
+
+    @Override
+    public List<Site> findAllByMemberIdAndStatus(Long memberId, SiteStatus status) {
+        return springDataSiteRepository.findAllByMemberIdAndStatus(memberId, status).stream()
+                .map(SiteJpaEntity::toDomain)
+                .toList();
+    }
 }

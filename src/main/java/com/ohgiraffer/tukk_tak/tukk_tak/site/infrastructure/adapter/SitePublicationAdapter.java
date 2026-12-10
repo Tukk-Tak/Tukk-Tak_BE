@@ -8,6 +8,7 @@ import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.repository.SiteRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Optional;
 
 /*
@@ -51,6 +52,21 @@ public class SitePublicationAdapter implements SitePublicationPort {
                 .orElseThrow(() -> new IllegalStateException("사이트가 없어요. siteId=" + siteId));
         site.publish(memberId, slug);
         siteRepository.save(site);
+    }
+
+    @Override
+    public void unpublish(Long siteId) {
+        Site site = siteRepository.findById(siteId)
+                .orElseThrow(() -> new IllegalStateException("사이트가 없어요. siteId=" + siteId));
+        site.unpublish();
+        siteRepository.save(site);
+    }
+
+    @Override
+    public List<Long> findPublishedSiteIds(Long memberId) {
+        return siteRepository.findAllByMemberIdAndStatus(memberId, SiteStatus.PUBLISHED).stream()
+                .map(Site::getId)
+                .toList();
     }
 
 }

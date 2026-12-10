@@ -1,5 +1,6 @@
 package com.ohgiraffer.tukk_tak.tukk_tak.deployment.application.port;
 
+import java.util.List;
 import java.util.Optional;
 
 /*
@@ -22,6 +23,12 @@ public interface SitePublicationPort {
 
     // 사이트를 배포 상태로 바꾸고 링크명을 정한다
     void publish(Long siteId, Long memberId, String slug);
+
+    // 사이트를 초안 상태로 내린다 (링크명은 그대로 둔다)
+    void unpublish(Long siteId);
+
+    // 회원이 지금 배포 중인 사이트 id 목록
+    List<Long> findPublishedSiteIds(Long memberId);
 
     record SiteInfo(
             Long siteId,

@@ -23,6 +23,8 @@ public interface SpringDataSiteRepository extends JpaRepository<SiteJpaEntity,Lo
 
     int countByMemberIdAndStatus(Long memberId, SiteStatus status);
 
+    List<SiteJpaEntity> findAllByMemberIdAndStatus(Long memberId, SiteStatus status);
+
     @Query("select s.id from SiteJpaEntity s where s.status = :status and s.createdAt < :threshold order by s.id")
     List<Long> findIdsByStatusAndCreatedAtBefore(
             @Param("status") SiteStatus status,

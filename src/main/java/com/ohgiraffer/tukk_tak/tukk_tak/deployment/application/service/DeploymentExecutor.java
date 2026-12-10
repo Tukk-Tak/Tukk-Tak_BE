@@ -6,6 +6,7 @@ import com.ohgiraffer.tukk_tak.tukk_tak.deployment.application.port.GetSiteConte
 import com.ohgiraffer.tukk_tak.tukk_tak.deployment.application.port.SitePublicationPort;
 import com.ohgiraffer.tukk_tak.tukk_tak.deployment.application.result.DeploymentResult;
 import com.ohgiraffer.tukk_tak.tukk_tak.deployment.application.support.DeploymentUrlResolver;
+import com.ohgiraffer.tukk_tak.tukk_tak.deployment.application.support.PublishedSiteRestorer;
 import com.ohgiraffer.tukk_tak.tukk_tak.deployment.domain.exception.DeploymentException;
 import com.ohgiraffer.tukk_tak.tukk_tak.deployment.domain.model.Deployment;
 import com.ohgiraffer.tukk_tak.tukk_tak.deployment.domain.model.PublishedSite;
@@ -47,6 +48,7 @@ public class DeploymentExecutor {
     private final PublishedSiteRepository publishedSiteRepository;
     private final DeploymentUrlResolver deploymentUrlResolver;
     private final DeploymentNotificationPublisher deploymentNotificationPublisher;
+    private final PublishedSiteRestorer publishedSiteRestorer;
 
     public DeploymentResult execute(DeployCommand command) {
 

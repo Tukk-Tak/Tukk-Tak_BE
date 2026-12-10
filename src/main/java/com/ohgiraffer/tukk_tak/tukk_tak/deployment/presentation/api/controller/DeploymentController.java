@@ -65,4 +65,20 @@ public class DeploymentController {
                 DeploymentResponseMessage.DEPLOYED, response));
     }
 
+    /*
+     * comment.
+     *  배포 취소 API
+     *  배포를 내리고 사이트를 초안으로 돌린다. 링크명은 그대로 남아서 다시 배포하면 같은 주소를 쓴다.
+     * */
+    @DeleteMapping("/{siteId}")
+    public ResponseEntity<ApiResponse<Void>> cancel(
+            @AuthenticationPrincipal CustomUserPrincipal principal,
+            @PathVariable Long siteId) {
+
+        deploymentCommandUsecase.cancel(principal.getId(), siteId);
+
+        return ResponseEntity.ok(ApiResponse.success(DeploymentResponseCode.CANCELED,
+                DeploymentResponseMessage.CANCELED, null));
+    }
+
 }
