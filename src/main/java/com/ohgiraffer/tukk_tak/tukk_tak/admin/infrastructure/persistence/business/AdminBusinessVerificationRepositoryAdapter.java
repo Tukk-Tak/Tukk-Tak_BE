@@ -29,16 +29,19 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class AdminBusinessVerificationRepositoryAdapter implements AdminBusinessVerificationRepository {
 
-    // 두 테이블을 같은 열 순서로 맞춘다 (source: 1 승인, 2 실패. 정렬 순서를 고정하려고 둔다)
+    // 두 테이블의 정렬 규칙(collation)이 달라 UNION이 실패하므로, 양쪽에 있는 문자열 열에 같은 규칙을 지정한다
+    // (source: 1 승인, 2 실패. 정렬 순서를 고정하려고 둔다)
     private static final String UNION_SQL = """
             select b.id as id, b.member_id as member_id, m.nickname as nickname, m.name as name,
-                   b.business_number as business_number, b.ceo_name as ceo_name, b.open_date as open_date,
-                   b.verify_method as verify_method, b.status as status, null as fail_reason,
-                   b.verified_at as occurred_at, 1 as source
+                   b.business_number collate utf8mb4_unicode_ci as business_number,
+                   b.ceo_name as ceo_name, b.open_date as open_date,
+                   b.verify_method as verify_method, b.status collate utf8mb4_unicode_ci as status,
+                   null as fail_reason, b.verified_at as occurred_at, 1 as source
               from business_verification b join member m on m.id = b.member_id
             union all
-            select a.id, a.member_id, m.nickname, m.name, a.business_number, null, null, null,
-                   a.status, a.fail_reason, a.attempted_at, 2
+            select a.id, a.member_id, m.nickname, m.name,
+                   a.business_number collate utf8mb4_unicode_ci, null, null, null,
+                   a.status collate utf8mb4_unicode_ci, a.fail_reason, a.attempted_at, 2
               from business_verification_attempt a join member m on m.id = a.member_id
             """;
 

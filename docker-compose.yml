@@ -12,21 +12,29 @@ services:
       - mongo-data:/data/db
       - ./docker/mongo-init.js:/docker-entrypoint-initdb.d/mongo-init.js:ro
 
-#  mysql:
-#    image: mysql:8.0
-#    container_name: tukktak-mysql
-#    ports:
-#      - "3306:3306"
-#    environment:
-#      MYSQL_ROOT_PASSWORD: root
-#      MYSQL_DATABASE: tukktak
-#      MYSQL_USER: tukktak
-#      MYSQL_PASSWORD: tukktak
-#      TZ: Asia/Seoul
-#    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
-#    volumes:
-#      - mysql-data:/var/lib/mysql
+  mysql:
+    image: mysql:8.0
+    container_name: tukktak-mysql
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: tukktak
+      MYSQL_USER: tukktak
+      MYSQL_PASSWORD: tukktak
+      TZ: Asia/Seoul
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-time-zone=+09:00
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot" ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
 
 volumes:
   mongo-data:
-#  mysql-data:
+  mysql-data:
