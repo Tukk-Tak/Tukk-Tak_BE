@@ -1,5 +1,6 @@
 package com.ohgiraffer.tukk_tak.tukk_tak.deployment.application.service;
 
+import com.ohgiraffer.tukk_tak.tukk_tak.deployment.application.port.GetPublishLimitPort;
 import com.ohgiraffer.tukk_tak.tukk_tak.deployment.application.port.SitePublicationPort;
 import com.ohgiraffer.tukk_tak.tukk_tak.deployment.application.support.PublishedSiteRestorer;
 import com.ohgiraffer.tukk_tak.tukk_tak.deployment.application.usecase.DeploymentTakeDownUsecase;
@@ -14,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -25,6 +27,7 @@ public class DeploymentTakeDownService implements DeploymentTakeDownUsecase {
     private final DeploymentRepository deploymentRepository;
     private final PublishedSiteRepository publishedSiteRepository;
     private final PublishedSiteRestorer publishedSiteRestorer;
+    private final GetPublishLimitPort getPublishLimitPort;
 
     @Override
     @Transactional
@@ -54,6 +57,26 @@ public class DeploymentTakeDownService implements DeploymentTakeDownUsecase {
         // 1. 배포 중인 사이트를 모두 내린다 (하나라도 실패하면 전부 롤백되고 발행본도 되돌아간다)
         for (Long siteId : sitePublicationPort.findPublishedSiteIds(memberId)) {
             takeDown(siteId);
+        }
+    }
+
+    // 구독 변경이 커밋된 뒤에 불리므로 새 트랜잭션으로 연다
+    @Override
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void enforcePublishLimit(Long memberId) {
+
+        // 1. 같은 회원의 동시 배포·취소와 순서를 맞춘다
+        sitePublicationPort.lockOwner(memberId);
+
+        // 2. 지금 플랜이 허용하는 배포 수
+        int limit = getPublishLimitPort.getPublishLimit(memberId);
+
+        // 3. 배포 중인 사이트 (먼저 배포한 순서)
+        List<Long> publishedIds = sitePublicationPort.findPublishedSiteIds(memberId);
+
+        // 4. 한도를 넘는 사이트(나중에 배포한 것)를 내린다
+        for (int i = limit; i < publishedIds.size(); i++) {
+            takeDown(publishedIds.get(i));
         }
     }
 

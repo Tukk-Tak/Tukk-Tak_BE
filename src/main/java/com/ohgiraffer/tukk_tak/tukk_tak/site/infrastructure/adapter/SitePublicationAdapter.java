@@ -8,6 +8,7 @@ import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.repository.SiteRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -62,9 +63,11 @@ public class SitePublicationAdapter implements SitePublicationPort {
         siteRepository.save(site);
     }
 
+    // 먼저 배포한 사이트가 앞에 온다 (배포 시각이 없으면 맨 뒤)
     @Override
     public List<Long> findPublishedSiteIds(Long memberId) {
         return siteRepository.findAllByMemberIdAndStatus(memberId, SiteStatus.PUBLISHED).stream()
+                .sorted(Comparator.comparing(Site::getPublishedAt, Comparator.nullsLast(Comparator.naturalOrder())))
                 .map(Site::getId)
                 .toList();
     }

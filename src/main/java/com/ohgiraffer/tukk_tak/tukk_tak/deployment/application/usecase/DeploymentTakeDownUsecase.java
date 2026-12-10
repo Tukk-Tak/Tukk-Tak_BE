@@ -14,6 +14,9 @@ public interface DeploymentTakeDownUsecase {
     // 회원이 배포 중인 사이트를 전부 내린다 (탈퇴)
     void takeDownAllByMember(Long memberId);
 
+    // 현재 플랜의 배포 한도를 넘는 사이트를 내린다 (먼저 배포한 사이트부터 한도만큼 남긴다)
+    void enforcePublishLimit(Long memberId);
+
     // 이미 지워진 사이트의 배포 기록과 발행본을 정리한다
     void cleanUpDeletedSite(Long siteId);
 

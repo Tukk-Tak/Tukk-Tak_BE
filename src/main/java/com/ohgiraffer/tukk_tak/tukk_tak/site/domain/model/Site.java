@@ -59,7 +59,7 @@ public class Site {
         validateOwner(requesterId);
         this.slug = slug;
         this.status = SiteStatus.PUBLISHED;
-        this.lastSavedAt = LocalDateTime.now();
+        this.publishedAt = LocalDateTime.now();
     }
 
     // 내리기: 초안으로 돌리고 링크명은 그대로 둔다 (다시 배포하면 같은 주소를 쓴다)
