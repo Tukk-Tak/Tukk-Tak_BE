@@ -12,6 +12,8 @@ import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.exception.AiDraftGenerationE
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.model.AiDraft;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.model.AiDraftStatus;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.repository.AiDraftRepository;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -23,6 +25,7 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.concurrent.Executor;
+import java.util.concurrent.TimeUnit;
 
 @Slf4j
 @Service
@@ -37,6 +40,7 @@ public class AiDraftGenerateService implements AiDraftGenerateUsecase {
     private final AiDraftResultProcessor aiDraftResultProcessor;
     private final SiteRowIdAssigner siteRowIdAssigner;
     private final Executor taskExecutor;
+    private final MeterRegistry meterRegistry;
 
     @Value("${ai.max-attempts}")
     private int maxAttempts;
@@ -128,6 +132,7 @@ public class AiDraftGenerateService implements AiDraftGenerateUsecase {
     private void logDraft(Long draftId, String result, int attempts, long queueWaitMs, String pool,
                           long startNanos, String reason) {
         long totalMs = (System.nanoTime() - startNanos) / 1_000_000;
+        recordDraftMetrics(result, attempts, queueWaitMs, totalMs);
         log.info("[AI_METRIC] draft draftId={} result={} attempts={} queueWaitMs={} pool={} totalMs={} reason={}",
                 draftId, result, attempts, queueWaitMs, pool, totalMs, reason);
     }
@@ -136,6 +141,18 @@ public class AiDraftGenerateService implements AiDraftGenerateUsecase {
     private void logSave(Long draftId, String result, long startNanos) {
         long saveMs = (System.nanoTime() - startNanos) / 1_000_000;
         log.info("[AI_METRIC] save draftId={} result={} saveMs={}", draftId, result, saveMs);
+    }
+
+    // 대시보드용 지표: 초안 1건 기준 성공/실패, 전체 소요 시간, 시도 횟수, 대기 시간
+    private void recordDraftMetrics(String result, int attempts, long queueWaitMs, long totalMs) {
+        Timer.builder("ai.draft.generate")
+                .tag("result", result)
+                .publishPercentileHistogram()
+                .register(meterRegistry)
+                .record(totalMs, TimeUnit.MILLISECONDS);
+
+        meterRegistry.summary("ai.draft.attempts", "result", result).record(attempts);
+        meterRegistry.timer("ai.draft.queue.wait").record(queueWaitMs, TimeUnit.MILLISECONDS);
     }
 
     // 생성이 시작되는 순간의 스레드풀 상태
