@@ -3,6 +3,8 @@ package com.ohgiraffer.tukk_tak.tukk_tak.site.infrastructure.ai;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.application.port.GenerateAiDraftPort;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.exception.AiDraftBusyException;
 import com.ohgiraffer.tukk_tak.tukk_tak.site.domain.exception.AiDraftGenerationException;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -20,6 +22,7 @@ import java.net.http.HttpClient;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 @Slf4j
 @Component
@@ -32,15 +35,18 @@ public class GeminiAiDraftGenerator implements GenerateAiDraftPort {
     private final AiDraftPromptBuilder promptBuilder;
     private final RestClient restClient;
     private final String model;
+    private final MeterRegistry meterRegistry;
 
     public GeminiAiDraftGenerator(
             AiDraftPromptBuilder promptBuilder,
             @Value("${ai.api-key}") String apiKey,
             @Value("${ai.model}") String model,
-            @Value("${ai.timeout}") Duration timeout
+            @Value("${ai.timeout}") Duration timeout,
+            MeterRegistry meterRegistry
     ) {
         this.promptBuilder = promptBuilder;
         this.model = model;
+        this.meterRegistry = meterRegistry;
 
         HttpClient httpClient = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(5))
@@ -139,6 +145,7 @@ public class GeminiAiDraftGenerator implements GenerateAiDraftPort {
     private void logCall(String result, long startNanos, Map<String, Object> response, Throwable error) {
         long latencyMs = (System.nanoTime() - startNanos) / 1_000_000;
         Map<String, Object> usage = response == null ? null : asMap(response.get("usageMetadata"));
+        recordMetrics(result, latencyMs, usage, error);
 
         log.info("[AI_METRIC] result={} latencyMs={} model={} promptTokens={} outputTokens={} thoughtTokens={} finishReason={} error={}",
                 result, latencyMs, model,
@@ -147,6 +154,28 @@ public class GeminiAiDraftGenerator implements GenerateAiDraftPort {
                 thoughtTokens(usage),
                 finishReason(response),
                 errorLabel(error));
+    }
+
+    // 대시보드용 지표: 호출 횟수와 응답 시간, 토큰 수
+    private void recordMetrics(String result, long latencyMs, Map<String, Object> usage, Throwable error) {
+        Timer.builder("ai.draft.call")
+                .tag("model", model)
+                .tag("result", result)
+                .tag("error", errorLabel(error))
+                .publishPercentileHistogram()
+                .register(meterRegistry)
+                .record(latencyMs, TimeUnit.MILLISECONDS);
+
+        countTokens("prompt", number(usage, "promptTokenCount"));
+        countTokens("output", number(usage, "candidatesTokenCount"));
+        countTokens("thought", thoughtTokens(usage));
+    }
+
+    private void countTokens(String type, Object value) {
+        if (value instanceof Number tokens) {
+            meterRegistry.counter("ai.draft.tokens", "model", model, "type", type)
+                    .increment(tokens.doubleValue());
+        }
     }
 
     private String errorLabel(Throwable error) {
