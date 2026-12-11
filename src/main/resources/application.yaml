@@ -119,7 +119,7 @@ cloud:
   # ===== 모니터링 (Actuator) =====
 management:
   server:
-    port: 8081        # 지표 전용 포트, 외부에 열지 않음
+    port: 8081         # 지표 전용 포트, 모니터링 서버에만 열어둠
   endpoints:
     web:
       exposure:
