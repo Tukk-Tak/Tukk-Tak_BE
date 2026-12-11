@@ -163,6 +163,7 @@ public class GeminiAiDraftGenerator implements GenerateAiDraftPort {
                 .tag("result", result)
                 .tag("error", errorLabel(error))
                 .publishPercentileHistogram()
+                .maximumExpectedValue(Duration.ofMinutes(3))
                 .register(meterRegistry)
                 .record(latencyMs, TimeUnit.MILLISECONDS);
 
