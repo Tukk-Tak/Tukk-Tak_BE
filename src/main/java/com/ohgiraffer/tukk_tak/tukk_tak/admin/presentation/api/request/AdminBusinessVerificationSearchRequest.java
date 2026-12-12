@@ -1,6 +1,7 @@
 package com.ohgiraffer.tukk_tak.tukk_tak.admin.presentation.api.request;
 
 import com.ohgiraffer.tukk_tak.tukk_tak.member.domain.model.BusinessVerifyStatus;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
@@ -32,5 +33,11 @@ public record AdminBusinessVerificationSearchRequest(
             size = 10;
         }
         keyword = (keyword == null || keyword.isBlank()) ? null : keyword.trim();
+    }
+
+    // PENDING은 저장하지 않는 상태라 검색 대상이 아니다 (생략하거나 APPROVED, REJECTED, ERROR만 허용)
+    @AssertTrue(message = "status는 APPROVED, REJECTED, ERROR 중 하나여야 합니다.")
+    public boolean isStatusAllowed() {
+        return status != BusinessVerifyStatus.PENDING;
     }
 }
