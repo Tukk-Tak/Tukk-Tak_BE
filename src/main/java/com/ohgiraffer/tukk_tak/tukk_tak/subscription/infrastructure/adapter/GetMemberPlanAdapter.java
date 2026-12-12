@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.Comparator;
 
 @Slf4j
 @Component
@@ -25,12 +26,13 @@ public class GetMemberPlanAdapter implements GetMemberPlanPort {
     @Override
     public PlanName getPlan(Long memberId) {
         return subscriptionJpaRepository
-                .findInUse(memberId, SubscriptionStatus.ACTIVE, LocalDate.now())
+                .findInUse(memberId, SubscriptionStatus.ACTIVE, LocalDate.now(SEOUL))
                 .stream()
-                .findFirst()
+                .max(Comparator.comparing(SubscriptionJpaEntity::getPlanName))
                 .map(SubscriptionJpaEntity::getPlanName)
                 .orElseGet(() -> {
                     log.warn("[get-member-plan] 이용 중인 구독 없음, FREE로 대체 | memberId={}", memberId);
                     return PlanName.FREE;
-                });    }
+                });
+    }
 }
