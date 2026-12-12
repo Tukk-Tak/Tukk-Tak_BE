@@ -9,6 +9,7 @@ import java.util.List;
 
 public record AdminBusinessVerificationPage(
         List<AdminBusinessVerification> content,
-        long totalElements          // 전체 인증 건수
+        long totalElements,                         // 현재 조건(검색어, 상태)에 맞는 건수
+        AdminBusinessVerificationCounts counts      // 상태별 건수 (검색어만 반영)
 ) {
 }

@@ -116,6 +116,15 @@ cloud:
     cloudfront:
       domain: https://d2hgd0fvvrj50a.cloudfront.net
 
+  # ===== 모니터링 (Actuator) =====
+management:
+  server:
+    port: 8081         # 지표 전용 포트, 모니터링 서버에만 열어둠
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+
   # ===== AI =====
 ai:
   provider: gemini

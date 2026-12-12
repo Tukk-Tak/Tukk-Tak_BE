@@ -1,0 +1,27 @@
+{
+  "uid": "ai-draft",
+  "title": "AI 초안 사용량",
+  "time": { "from": "now-6h", "to": "now" },
+  "refresh": "15s",
+  "schemaVersion": 39,
+  "panels": [
+    { "id": 1, "type": "stat", "title": "초안 성공률", "gridPos": { "x": 0, "y": 0, "w": 8, "h": 5 }, "fieldConfig": { "defaults": { "unit": "percentunit" } },
+      "targets": [ { "refId": "A", "expr": "(sum(ai_draft_generate_seconds_count{result=\"OK\"}) or vector(0)) / sum(ai_draft_generate_seconds_count)" } ] },
+    { "id": 2, "type": "stat", "title": "초안 생성 건수", "gridPos": { "x": 8, "y": 0, "w": 8, "h": 5 },
+      "targets": [ { "refId": "A", "expr": "sum by (result) (ai_draft_generate_seconds_count)", "legendFormat": "{{result}}" } ] },
+    { "id": 3, "type": "stat", "title": "평균 생성 시간", "gridPos": { "x": 16, "y": 0, "w": 8, "h": 5 }, "fieldConfig": { "defaults": { "unit": "s", "decimals": 1 } },
+      "targets": [ { "refId": "A", "expr": "sum(ai_draft_generate_seconds_sum) / sum(ai_draft_generate_seconds_count)" } ] },
+    { "id": 5, "type": "bargauge", "title": "Gemini 호출 결과", "gridPos": { "x": 0, "y": 5, "w": 12, "h": 7 }, "options": { "orientation": "horizontal" },
+      "targets": [ { "refId": "A", "expr": "sum by (result, error) (ai_draft_call_seconds_count)", "legendFormat": "{{result}} {{error}}", "instant": true } ] },
+    { "id": 6, "type": "stat", "title": "누적 토큰", "gridPos": { "x": 12, "y": 5, "w": 12, "h": 7 },
+      "targets": [ { "refId": "A", "expr": "sum by (type) (ai_draft_tokens_total)", "legendFormat": "{{type}}" } ] },
+    { "id": 7, "type": "stat", "title": "Gemini 응답 시간 p95 (성공)", "gridPos": { "x": 0, "y": 12, "w": 6, "h": 7 }, "fieldConfig": { "defaults": { "unit": "s", "decimals": 1 } },
+      "targets": [ { "refId": "A", "expr": "histogram_quantile(0.95, sum by (le) (ai_draft_call_seconds_bucket{result=\"OK\"}))" } ] },
+    { "id": 8, "type": "stat", "title": "평균 대기 시간", "gridPos": { "x": 6, "y": 12, "w": 6, "h": 7 }, "fieldConfig": { "defaults": { "unit": "s", "decimals": 2 } },
+      "targets": [ { "refId": "A", "expr": "sum(ai_draft_queue_wait_seconds_sum) / sum(ai_draft_queue_wait_seconds_count)" } ] },
+    { "id": 9, "type": "timeseries", "title": "비동기 스레드풀", "gridPos": { "x": 12, "y": 12, "w": 12, "h": 7 },
+      "targets": [
+        { "refId": "A", "expr": "executor_active_threads{name=\"taskExecutor\"}", "legendFormat": "실행 중" },
+        { "refId": "B", "expr": "executor_queued_tasks{name=\"taskExecutor\"}", "legendFormat": "대기 중" } ] }
+  ]
+}
