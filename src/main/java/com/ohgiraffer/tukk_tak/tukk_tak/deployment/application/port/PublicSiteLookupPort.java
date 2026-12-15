@@ -1,5 +1,7 @@
 package com.ohgiraffer.tukk_tak.tukk_tak.deployment.application.port;
 
+import com.ohgiraffer.tukk_tak.tukk_tak.deployment.application.result.PublicSiteSlugListResult;
+
 import java.util.Optional;
 
 /*
@@ -12,5 +14,8 @@ public interface PublicSiteLookupPort {
 
     // 공개해도 되는 사이트의 id (없으면 비어 있다)
     Optional<Long> findViewableSiteId(String slug);
+
+    // 공개해도 되는 사이트의 링크명과 배포 시각 (id 순, 페이지 단위)
+    PublicSiteSlugListResult findViewableSlugs(int page, int size);
 
 }
