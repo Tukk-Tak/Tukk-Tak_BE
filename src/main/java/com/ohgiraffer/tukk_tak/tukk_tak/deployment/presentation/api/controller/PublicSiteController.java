@@ -3,8 +3,11 @@ package com.ohgiraffer.tukk_tak.tukk_tak.deployment.presentation.api.controller;
 import com.ohgiraffer.tukk_tak.tukk_tak.deployment.application.usecase.PublicSiteQueryUsecase;
 import com.ohgiraffer.tukk_tak.tukk_tak.deployment.presentation.api.common.DeploymentResponseCode;
 import com.ohgiraffer.tukk_tak.tukk_tak.deployment.presentation.api.common.DeploymentResponseMessage;
+import com.ohgiraffer.tukk_tak.tukk_tak.deployment.presentation.api.request.PublicSiteSlugSearchRequest;
 import com.ohgiraffer.tukk_tak.tukk_tak.deployment.presentation.api.response.PublicSiteResponse;
+import com.ohgiraffer.tukk_tak.tukk_tak.deployment.presentation.api.response.PublicSiteSlugListResponse;
 import com.ohgiraffer.tukk_tak.tukk_tak.global.response.ApiResponse;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -37,6 +40,22 @@ public class PublicSiteController {
 
         return ResponseEntity.ok(ApiResponse.success(DeploymentResponseCode.PUBLIC_SITE_FETCHED,
                 DeploymentResponseMessage.PUBLIC_SITE_FETCHED, response));
+    }
+
+    /*
+     * comment.
+     *  공개된 사이트 링크명 목록 조회 API (검색 노출용 사이트맵)
+     *  배포 중이고 소유자가 정상인 사이트의 링크명과 배포 시각을 페이지 단위로 돌려준다.
+     * */
+    @GetMapping("/sitemap")
+    public ResponseEntity<ApiResponse<PublicSiteSlugListResponse>> getPublicSiteSlugs(
+            @Valid PublicSiteSlugSearchRequest request) {
+
+        PublicSiteSlugListResponse response = PublicSiteSlugListResponse.from(
+                publicSiteQueryUsecase.getPublicSiteSlugs(request.page(), request.size()));
+
+        return ResponseEntity.ok(ApiResponse.success(DeploymentResponseCode.PUBLIC_SITE_LIST_FETCHED,
+                DeploymentResponseMessage.PUBLIC_SITE_LIST_FETCHED, response));
     }
 
 }

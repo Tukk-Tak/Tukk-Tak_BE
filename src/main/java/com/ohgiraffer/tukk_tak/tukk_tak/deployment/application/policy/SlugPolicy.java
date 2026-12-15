@@ -21,7 +21,7 @@ public class SlugPolicy {
     private static final Set<String> RESERVED = Set.of(
             "admin", "api", "auth", "login", "logout", "signup", "member", "mypage", "payment", "plan",
             "site", "sites", "public", "community", "notice", "faq", "notification", "deployment",
-            "deployments", "www", "static", "assets", "error", "health");
+            "deployments", "www", "static", "assets", "error", "health", "sitemap");
 
     // 형식과 예약어만 검사한다 (문제가 없으면 AVAILABLE)
     public SlugCheckReason inspect(String slug) {
