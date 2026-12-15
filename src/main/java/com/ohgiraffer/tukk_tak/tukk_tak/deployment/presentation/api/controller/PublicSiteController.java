@@ -46,8 +46,9 @@ public class PublicSiteController {
      * comment.
      *  공개된 사이트 링크명 목록 조회 API (검색 노출용 사이트맵)
      *  배포 중이고 소유자가 정상인 사이트의 링크명과 배포 시각을 페이지 단위로 돌려준다.
+     *  sites는 링크명 예약어라 단일 조회(/{slug})와 경로가 겹치지 않는다.
      * */
-    @GetMapping("/sitemap")
+    @GetMapping("/sites")
     public ResponseEntity<ApiResponse<PublicSiteSlugListResponse>> getPublicSiteSlugs(
             @Valid PublicSiteSlugSearchRequest request) {
 

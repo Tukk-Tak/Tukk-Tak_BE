@@ -1,5 +1,6 @@
 package com.ohgiraffer.tukk_tak.tukk_tak.deployment.presentation.api.request;
 
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 
@@ -19,5 +20,11 @@ public record PublicSiteSlugSearchRequest(
     public PublicSiteSlugSearchRequest {
         page = page == null ? 0 : page;
         size = size == null ? 1000 : size;
+    }
+
+    // 조회 시작 위치(page × size)가 int 범위를 넘으면 JPA 단계에서 500이 나므로 미리 400으로 막는다
+    @AssertTrue(message = "page와 size의 조합이 너무 큽니다.")
+    public boolean isOffsetInRange() {
+        return (long) page * size <= Integer.MAX_VALUE;
     }
 }
